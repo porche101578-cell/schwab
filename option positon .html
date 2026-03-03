@@ -1,0 +1,2602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Options Income Dashboard</title>
+
+<style>
+  /* ── Themes ─────────────────────────────────────────────────── */
+  :root {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --surface2: #f0f1f4;
+    --border: #dde1e9;
+    --accent: #00a86b;
+    --accent2: #0050cc;
+    --danger: #d92b4a;
+    --warn: #c47f00;
+    --muted: #9aa3b2;
+    --text: #1a1e2a;
+    --text2: #5a6378;
+  }
+
+  /* Ocean Blue */
+  [data-theme="ocean"] {
+    --bg: #eef4fb;
+    --surface: #ffffff;
+    --surface2: #e3eef8;
+    --border: #c5d8ee;
+    --accent: #0077b6;
+    --accent2: #023e8a;
+    --danger: #d62828;
+    --warn: #e07c00;
+    --muted: #90a8c3;
+    --text: #0a1628;
+    --text2: #3a5a7a;
+  }
+
+  /* Warm Sand */
+  [data-theme="sand"] {
+    --bg: #faf6f0;
+    --surface: #fffdf9;
+    --surface2: #f5ede0;
+    --border: #e8d8c4;
+    --accent: #c47c00;
+    --accent2: #a0522d;
+    --danger: #c0392b;
+    --warn: #e67e22;
+    --muted: #b8a898;
+    --text: #2c1810;
+    --text2: #6b4c3b;
+  }
+
+  /* Mint Fresh */
+  [data-theme="mint"] {
+    --bg: #f0faf5;
+    --surface: #ffffff;
+    --surface2: #e2f5eb;
+    --border: #b8e4cc;
+    --accent: #00875a;
+    --accent2: #006644;
+    --danger: #de350b;
+    --warn: #ff8b00;
+    --muted: #8fa89a;
+    --text: #0c2b1e;
+    --text2: #3d6b52;
+  }
+
+  /* Lavender */
+  [data-theme="lavender"] {
+    --bg: #f3f0fa;
+    --surface: #ffffff;
+    --surface2: #ebe5f6;
+    --border: #d0c4ee;
+    --accent: #6c3fc5;
+    --accent2: #4527a0;
+    --danger: #c0392b;
+    --warn: #d4820a;
+    --muted: #a090c0;
+    --text: #1a0d35;
+    --text2: #5a4878;
+  }
+
+  /* Slate Rose */
+  [data-theme="rose"] {
+    --bg: #fdf2f4;
+    --surface: #ffffff;
+    --surface2: #fae6ea;
+    --border: #f0c8d0;
+    --accent: #c0175d;
+    --accent2: #880e4f;
+    --danger: #b71c1c;
+    --warn: #e65100;
+    --muted: #c09090;
+    --text: #2d0a15;
+    --text2: #7a3a4a;
+  }
+
+  /* Theme switcher UI */
+  .theme-switcher {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .theme-label {
+    font-size: 17px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-right: 4px;
+  }
+  .theme-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  .theme-dot:hover { transform: scale(1.2); }
+  .theme-dot.active { border-color: var(--text); transform: scale(1.15); }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    min-height: 100vh;
+    padding: 12px 16px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-left h1 {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+  .header-left p {
+    color: var(--text2);
+    font-size: 18px;
+    margin-top: 4px;
+  }
+  .header-right {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .as-of {
+    font-size: 17px;
+    color: var(--muted);
+  }
+
+  /* Summary cards */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .summary-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .summary-card.green::before { background: var(--accent); }
+  .summary-card.blue::before { background: var(--accent2); }
+  .summary-card.red::before { background: var(--danger); }
+  .summary-card.warn::before { background: var(--warn); }
+  .summary-card .label {
+    font-size: 19px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text2);
+    margin-bottom: 8px;
+  }
+  .summary-card .value {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .summary-card.green .value { color: var(--accent); }
+  .summary-card.blue .value { color: var(--accent2); }
+  .summary-card.red .value { color: var(--danger); }
+  .summary-card.warn .value { color: var(--warn); }
+  .summary-card .sub {
+    font-size: 17px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* Expiration tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    padding: 7px 16px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 18px;
+    transition: all 0.15s;
+  }
+  .tab:hover { border-color: var(--muted); color: var(--text); }
+  .tab.active {
+    background: var(--surface2);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .tab .badge {
+    display: inline-block;
+    margin-left: 6px;
+    background: var(--border);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 19px;
+  }
+  .tab.has-itm .badge { background: rgba(255,59,92,0.2); color: var(--danger); }
+
+  /* Expiration section */
+  .exp-section { display: none; }
+  .exp-section.active { display: block; }
+
+  .exp-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding: 14px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .exp-header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .exp-date {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .dte-badge {
+    font-size: 17px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: var(--surface2);
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+  .exp-totals {
+    display: flex;
+    gap: 24px;
+  }
+  .exp-total-item {
+    text-align: right;
+  }
+  .exp-total-item .lbl {
+    font-size: 19px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .exp-total-item .val {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  /* Table */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow-x: auto;
+    overflow-y: visible;
+    margin-bottom: 20px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .table-wrap table {
+    width: max-content;
+    min-width: 100%;
+  }
+  .section-label {
+    padding: 8px 16px;
+    font-size: 19px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label.otm { color: var(--accent); background: rgba(0,229,160,0.04); }
+  .section-label.itm { color: var(--danger); background: rgba(255,59,92,0.04); }
+  .section-label.long { color: var(--accent2); background: rgba(0,102,255,0.04); }
+  .section-label.spread { color: var(--accent); background: rgba(0,168,107,0.06); }
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .dot.green { background: var(--accent); }
+  .dot.red { background: var(--danger); }
+  .dot.blue { background: var(--accent2); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  thead tr {
+    background: var(--surface2);
+  }
+  thead th {
+    padding: 8px 12px;
+    text-align: left;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  thead th.right { text-align: right; }
+  tbody tr {
+    border-top: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+  tbody tr:hover { background: var(--surface2); }
+  td {
+    padding: 9px 12px;
+    white-space: nowrap;
+    font-size: 15px;
+  }
+  td.right { text-align: right; }
+
+  .ticker {
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: 700;
+    font-size: 19px;
+    color: var(--text);
+  }
+  .strike-info {
+    color: var(--text2);
+    font-size: 18px;
+    margin-top: 1px;
+  }
+  .type-badge {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 19px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+  .type-badge.call { background: rgba(0,102,255,0.15); color: #4d9fff; border: 1px solid rgba(0,102,255,0.2); }
+  .type-badge.put  { background: rgba(255,176,32,0.12); color: var(--warn); border: 1px solid rgba(255,176,32,0.2); }
+  .itm-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-size: 19px;
+    letter-spacing: 0.05em;
+  }
+  .itm-badge.itm  { background: rgba(255,59,92,0.15); color: var(--danger); border: 1px solid rgba(255,59,92,0.25); }
+  .itm-badge.otm  { background: rgba(0,229,160,0.1); color: var(--accent); border: 1px solid rgba(0,229,160,0.2); }
+  .pl-positive { color: var(--accent); }
+  .pl-negative { color: var(--danger); }
+  .pl-neutral  { color: var(--text2); }
+  .mktval { color: var(--text); font-variant-numeric: tabular-nums; }
+  .qty-cell { color: var(--text2); }
+
+  /* Totals row */
+  .totals-row td {
+    border-top: 2px solid var(--border);
+    background: var(--surface2);
+    font-weight: 500;
+  }
+
+  /* All tab summary */
+  .all-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  /* View switcher */
+  .view-switcher {
+    display: flex;
+    gap: 0;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    overflow: hidden;
+    width: fit-content;
+  }
+  .view-btn {
+    padding: 8px 20px;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 18px;
+    font-weight: 500;
+    transition: all 0.15s;
+    border-right: 1px solid var(--border);
+  }
+  .view-btn:last-child { border-right: none; }
+  .view-btn:hover { background: var(--surface2); color: var(--text); }
+  .view-btn.active { background: var(--accent); color: #fff; }
+
+  /* Strategy section — rebuilt */
+  .strategy-section {
+    margin-bottom: 28px;
+  }
+  .strategy-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-radius: 10px 10px 0 0;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .strategy-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .strategy-badge {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px;
+    flex-shrink: 0;
+  }
+  .strategy-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .strategy-subtitle {
+    font-size: 17px;
+    color: var(--text2);
+    margin-top: 2px;
+  }
+  .strategy-kpis {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .strategy-kpi {
+    text-align: right;
+  }
+  .strategy-kpi .kpi-label {
+    font-size: 19px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .strategy-kpi .kpi-val {
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .strat-divider {
+    font-size: 19px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--text2);
+    padding: 6px 16px;
+    background: var(--surface2);
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .strat-divider .dot { flex-shrink: 0; }
+  .strategy-section .table-wrap {
+    border-radius: 0;
+    border-top: none;
+  }
+  .strategy-section .table-wrap:last-child table {
+    border-radius: 0 0 10px 10px;
+  }
+  .strategy-section .table-wrap:last-child {
+    border-radius: 0 0 10px 10px;
+    overflow: hidden;
+  }
+
+  /* Sortable headers */
+  th.sortable {
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  th.sortable:hover { color: var(--text); }
+  th.sortable::after {
+    content: ' ⇅';
+    opacity: 0.3;
+    font-size: 19px;
+  }
+  th.sortable.asc::after  { content: ' ↑'; opacity: 1; color: var(--accent2); }
+  th.sortable.desc::after { content: ' ↓'; opacity: 1; color: var(--accent2); }
+
+  /* Recommendations */
+  .rec-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .rec-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .rec-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .rec-card.urgent::before  { background: var(--danger); }
+  .rec-card.warning::before { background: var(--warn); }
+  .rec-card.positive::before { background: var(--accent); }
+  .rec-card.info::before    { background: var(--accent2); }
+  .rec-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 19px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+  .rec-tag.urgent  { background: rgba(217,43,74,0.1);  color: var(--danger); }
+  .rec-tag.warning { background: rgba(196,127,0,0.1);  color: var(--warn); }
+  .rec-tag.positive { background: rgba(0,168,107,0.1); color: var(--accent); }
+  .rec-tag.info    { background: rgba(0,80,204,0.1);   color: var(--accent2); }
+  .rec-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .rec-body {
+    font-size: 18px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+  .rec-ticker-pill {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 7px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 2px 2px 2px 0;
+  }
+  .rec-section-title {
+    font-size: 17px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin: 20px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .rec-section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .rec-loading {
+    text-align: center;
+    padding: 48px;
+    color: var(--text2);
+  }
+  .rec-loading .spinner {
+    width: 32px; height: 32px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent2);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 16px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .ai-summary {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    font-size: 19px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+  .ai-summary h3 {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--accent2);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+  #view-expiration { display: block; }
+  #view-strategy { display: none; }
+  #view-expiration.hidden { display: none; }
+  #view-strategy.hidden { display: none; }
+  #view-strategy.visible { display: block; }
+  #view-expiration.visible { display: block; }
+
+  /* Upload zone */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 32px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--surface);
+    margin-bottom: 28px;
+  }
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: var(--accent);
+    background: rgba(0,168,107,0.04);
+  }
+  .upload-zone input { display: none; }
+  .upload-icon {
+    font-size: 34px;
+    margin-bottom: 8px;
+  }
+  .upload-zone h3 {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .upload-zone p {
+    font-size: 18px;
+    color: var(--text2);
+  }
+  .upload-zone .file-name {
+    margin-top: 10px;
+    font-size: 18px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .upload-btn {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 7px 18px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 6px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 18px;
+    border: none;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .upload-btn:hover { opacity: 0.85; }
+
+  /* Dashboard hidden until loaded */
+  #dashboard { display: none; }
+  #dashboard.visible { display: block; }
+
+  /* Market Indices */
+  .index-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 20px;
+    min-width: 160px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .idx-name {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .idx-price {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+  .idx-delta {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.1;
+  }
+  .idx-change {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text2);
+    margin-top: 1px;
+  }
+  .idx-up   { color: var(--accent); }
+  .idx-down { color: var(--danger); }
+
+  /* Spread leg detail rows */
+  .spread-leg-row td {
+    background: rgba(0,168,107,0.03);
+    font-size: 13px;
+    color: var(--text2);
+    border-top: 1px dashed var(--border) !important;
+  }
+  .spread-leg-row:hover td { background: rgba(0,168,107,0.06) !important; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>Options Dashboard</h1>
+    <p>Individual Account · Options Positions Review</p>
+  </div>
+  <div class="header-right">
+    <div class="theme-switcher">
+      <span class="theme-label">Theme</span>
+      <div class="theme-dot active" data-theme="default" style="background:linear-gradient(135deg,#f4f5f7,#00a86b)" title="Default" onclick="setTheme('default',this)"></div>
+      <div class="theme-dot" data-theme="ocean"   style="background:linear-gradient(135deg,#eef4fb,#0077b6)" title="Ocean Blue"  onclick="setTheme('ocean',this)"></div>
+      <div class="theme-dot" data-theme="sand"    style="background:linear-gradient(135deg,#faf6f0,#c47c00)" title="Warm Sand"   onclick="setTheme('sand',this)"></div>
+      <div class="theme-dot" data-theme="mint"    style="background:linear-gradient(135deg,#f0faf5,#00875a)" title="Mint Fresh"  onclick="setTheme('mint',this)"></div>
+      <div class="theme-dot" data-theme="lavender"style="background:linear-gradient(135deg,#f3f0fa,#6c3fc5)" title="Lavender"    onclick="setTheme('lavender',this)"></div>
+      <div class="theme-dot" data-theme="rose"    style="background:linear-gradient(135deg,#fdf2f4,#c0175d)" title="Slate Rose"  onclick="setTheme('rose',this)"></div>
+    </div>
+    <button id="price-refresh-btn" onclick="fetchLivePrices()" style="display:none;background:var(--accent);color:#fff;border:none;padding:7px 16px;border-radius:6px;font-size:14px;font-weight:700;cursor:pointer;font-family:Helvetica,Arial,sans-serif">🔄 Refresh Prices</button>
+    <div class="as-of">As of Mar 2, 2026 · 4:36 PM ET</div>
+  </div>
+</div>
+
+<!-- Market Indices Bar -->
+<div id="indices-bar" style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap">
+  <div class="index-card" id="idx-spx">
+    <div class="idx-name">S&amp;P 500</div>
+    <div class="idx-price" id="idx-spx-price">—</div>
+    <div class="idx-delta" id="idx-spx-delta">—</div>
+    <div class="idx-change" id="idx-spx-change">—</div>
+  </div>
+  <div class="index-card" id="idx-ndx">
+    <div class="idx-name">NASDAQ</div>
+    <div class="idx-price" id="idx-ndx-price">—</div>
+    <div class="idx-delta" id="idx-ndx-delta">—</div>
+    <div class="idx-change" id="idx-ndx-change">—</div>
+  </div>
+  <div class="index-card" id="idx-dji">
+    <div class="idx-name">DOW</div>
+    <div class="idx-price" id="idx-dji-price">—</div>
+    <div class="idx-delta" id="idx-dji-delta">—</div>
+    <div class="idx-change" id="idx-dji-change">—</div>
+  </div>
+  <div style="margin-left:auto;display:flex;align-items:center">
+    <span id="indices-status" style="font-size:13px;color:var(--muted)">Fetching indices…</span>
+  </div>
+</div>
+
+<div id="schwab-bar" style="display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:10px 16px;background:var(--surface);border:1px solid var(--border);border-radius:8px">
+  <span id="schwab-dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#555;flex-shrink:0"></span>
+  <button id="schwab-btn" style="background:transparent;border:none;color:var(--muted);padding:0;cursor:default;font-size:12px;font-family:inherit">Checking for Schwab server…</button>
+  <span style="margin-left:auto;color:var(--muted);font-size:11px">— or upload CSV below —</span>
+</div>
+
+<div class="upload-zone" id="uploadZone" onclick="document.getElementById('csvInput').click()">
+  <input type="file" id="csvInput" accept=".csv">
+  <div class="upload-icon">📂</div>
+  <h3>Upload your positions CSV</h3>
+  <p>Drag & drop or click to select your exported positions file</p>
+  <div class="file-name" id="fileName"></div>
+  <button class="upload-btn" onclick="event.stopPropagation(); document.getElementById('csvInput').click()">Choose File</button>
+</div>
+
+<div id="dashboard">
+
+<!-- Today's P&L Banner -->
+<div id="day-pl-banner" style="display:none;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 28px;margin-bottom:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+  <div style="display:flex;align-items:center;gap:16px">
+    <div id="day-pl-icon" style="font-size:36px;line-height:1">📈</div>
+    <div>
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:3px">Today's Portfolio P&amp;L</div>
+      <div id="day-pl-total" style="font-size:36px;font-weight:800;letter-spacing:-1.5px;line-height:1">—</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:32px;flex-wrap:wrap">
+    <div style="text-align:right">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:3px">Stock Holdings</div>
+      <div id="day-pl-stocks" style="font-size:20px;font-weight:700">—</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:3px">Options</div>
+      <div id="day-pl-options" style="font-size:20px;font-weight:700">—</div>
+    </div>
+    <div style="text-align:right;border-left:1px solid var(--border);padding-left:32px">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:3px">Total Portfolio Value</div>
+      <div id="day-pl-mktval" style="font-size:20px;font-weight:700;color:var(--text)">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="summary-grid">
+  <div class="summary-card green">
+    <div class="label">Max Potential Income</div>
+    <div class="value" id="total-max-income">—</div>
+    <div class="sub">OTM positions expire worthless</div>
+  </div>
+  <div class="summary-card blue">
+    <div class="label">Current OTM P&L</div>
+    <div class="value" id="total-otm-pl">—</div>
+    <div class="sub">Realized gain on OTM shorts</div>
+  </div>
+  <div class="summary-card red">
+    <div class="label">ITM Exposure</div>
+    <div class="value" id="total-itm-exposure">—</div>
+    <div class="sub">Total market value at risk</div>
+  </div>
+  <div class="summary-card warn">
+    <div class="label">ITM P&L</div>
+    <div class="value" id="total-itm-pl">—</div>
+    <div class="sub">Net gain/loss on ITM positions</div>
+  </div>
+  <div class="summary-card" style="border-top-color:var(--muted)">
+    <div class="label">Margin Held</div>
+    <div class="value" id="total-margin" style="color:var(--text)">—</div>
+    <div class="sub">Total margin requirement</div>
+  </div>
+</div>
+
+<!-- View Switcher -->
+<div class="view-switcher">
+  <button class="view-btn active" id="btn-exp" onclick="switchView('expiration')">📅 By Expiration</button>
+  <button class="view-btn" id="btn-strat" onclick="switchView('strategy')">🎯 By Strategy</button>
+  <button class="view-btn" id="btn-hold" onclick="switchView('holdings')">📊 Holdings</button>
+  <button class="view-btn" id="btn-rec" onclick="switchView('recommendations')">🤖 AI Recommendations</button>
+  <button class="view-btn" id="btn-close" onclick="switchView('close')">💰 Close Candidates</button>
+  <button class="view-btn" id="btn-assign" onclick="switchView('assignment')">⚠️ Assignment Risk</button>
+</div>
+
+<div id="view-expiration">
+<!-- Tabs -->
+<div class="tabs" id="tabs"></div>
+<!-- Sections -->
+<div id="sections"></div>
+</div>
+
+<div id="view-strategy" style="display:none">
+<div id="strategy-container"></div>
+</div>
+
+<div id="view-holdings" style="display:none">
+<div class="table-wrap" id="holdings-table-wrap"></div>
+</div>
+
+<div id="view-recommendations" style="display:none">
+  <!-- API Key Input Bar -->
+  <div id="gemini-key-bar" style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <div style="font-size:13px;font-weight:700;color:var(--text);white-space:nowrap">🔑 Gemini API Key</div>
+    <input id="gemini-key-input" type="password"
+      placeholder="Paste your key from aistudio.google.com/app/apikey"
+      style="flex:1;min-width:260px;padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font-size:13px;font-family:Helvetica,Arial,sans-serif;outline:none"
+    />
+    <button onclick="toggleKeyVisibility()" style="background:transparent;border:1px solid var(--border);color:var(--text2);padding:7px 12px;border-radius:6px;font-size:12px;cursor:pointer;white-space:nowrap">👁 Show</button>
+    <button onclick="saveGeminiKey()" style="background:var(--accent2);color:#fff;border:none;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap">Save Key</button>
+    <span id="key-status" style="font-size:12px;color:var(--muted)"></span>
+  </div>
+  <div id="rec-container">
+    <div style="text-align:center;padding:48px 24px;color:var(--text2)">
+      <div style="font-size:32px;margin-bottom:12px">🤖</div>
+      <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:6px">AI Portfolio Recommendations</div>
+      <div style="font-size:13px;margin-bottom:24px">Upload your CSV and click below to get personalized analysis</div>
+      <button id="rec-btn" onclick="generateRecommendations()" style="background:var(--accent2);color:#fff;border:none;padding:10px 28px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;font-family:Helvetica,Arial,sans-serif">
+        Generate Recommendations
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="view-close" style="display:none">
+  <div id="close-container"></div>
+</div>
+
+<div id="view-assignment" style="display:none">
+  <div id="assignment-container"></div>
+</div>
+
+</div><!-- end #dashboard -->
+
+<script>
+// ── Schwab Live Feed ─────────────────────────────────────────
+const SCHWAB_SERVER = 'http://localhost:8765';
+let _schwabInterval = null;
+async function checkSchwabServer(){try{const r=await fetch(SCHWAB_SERVER+'/status',{signal:AbortSignal.timeout(2000)});return r.ok?r.json():false;}catch(e){return false;}}
+async function fetchSchwabPositions(){try{const r=await fetch(SCHWAB_SERVER+'/positions',{signal:AbortSignal.timeout(10000)});const d=await r.json();if(d.ok&&d.csv){const{options,holdings}=parseCSV(d.csv);if(options.length>0||holdings.length>0){loadAndRender(options,holdings,'Schwab Live');setSchwabStatus('live',d.updated);document.getElementById('uploadZone').style.display='none';}}else if(d.error==='not_authenticated'){setSchwabStatus('login',null,d.login_url);}}catch(e){setSchwabStatus('offline');}}
+function setSchwabStatus(state,updated,loginUrl){const btn=document.getElementById('schwab-btn');const dot=document.getElementById('schwab-dot');if(!btn)return;if(state==='live'){dot.style.background='#3fb950';btn.style.color='#3fb950';btn.style.cursor='default';btn.textContent='● Schwab Live — updated '+updated;btn.onclick=null;}else if(state==='login'){dot.style.background='#f0a500';btn.style.color='#f0a500';btn.style.cursor='pointer';btn.textContent='⚠ Click to log in to Schwab';btn.onclick=()=>window.open(loginUrl,'_blank');}else{dot.style.background='#555';btn.style.color='var(--muted)';btn.style.cursor='default';btn.textContent='○ Schwab server offline — upload CSV below';btn.onclick=null;}}
+async function initSchwabFeed(){const status=await checkSchwabServer();if(!status){setSchwabStatus('offline');return;}if(!status.authenticated){setSchwabStatus('login',null,status.login_url);return;}await fetchSchwabPositions();if(!_schwabInterval)_schwabInterval=setInterval(fetchSchwabPositions,60000);// fetch live prices immediately after positions load
+setTimeout(()=>{if(_portfolioSnapshot)fetchLivePrices();},1000);}
+window.addEventListener('load',()=>setTimeout(initSchwabFeed,600));
+
+// ── CSV Parser ──────────────────────────────────────────────
+function parseCSV(text) {
+  const lines = text.trim().split('\n');
+  const parsed = [];
+  const stockPrices = {};
+  const holdings = [];
+
+  // Helper to parse a CSV line into fields
+  const parseLine = (line) => {
+    const parts = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (c === '"') { inQ = !inQ; }
+      else if (c === ',' && !inQ) { parts.push(cur.trim()); cur = ''; }
+      else { cur += c; }
+    }
+    parts.push(cur.trim());
+    return parts;
+  };
+
+  for (const line of lines) {
+    if (!line.includes('"')) continue;
+    const parts = parseLine(line);
+    if (parts.length < 5) continue;
+
+    let secType = '';
+    for (let i = 0; i < parts.length; i++) {
+      if (parts[i] === 'Equity' || parts[i] === 'Option') { secType = parts[i]; break; }
+    }
+
+    if (secType === 'Equity') {
+      const ticker = parts[0].trim();
+      const price = parseFloat(parts[3].replace(/[$,]/g,''));
+      const qty = parseFloat(parts[2].replace(/,/g,''));
+      const dayChngPct = parts[4].trim();
+      const gainPct = parts[5].trim();
+      const costPerShare = parseFloat(parts[6].replace(/[$,]/g,''));
+      const dayChngDollar = parseFloat(parts[7].replace(/[$,]/g,''));
+      const mktVal = parseFloat(parts[10].replace(/[$,]/g,''));
+      const gainDollar = parseFloat(parts[11].replace(/[$,]/g,''));
+      const costBasis = parseFloat(parts[13].replace(/[$,]/g,''));
+      const pctOfAcct = parts[14].trim();
+      if (ticker && price > 0 && ticker.length <= 8 && !/\s/.test(ticker)) {
+        stockPrices[ticker] = price;
+        holdings.push({ ticker, qty, price, dayChngPct, gainPct, costPerShare, dayChngDollar, mktVal, gainDollar, costBasis, pctOfAcct });
+      }
+      continue;
+    }
+
+    if (secType !== 'Option') continue;
+
+    const symbol = parts[0];
+    const qty = parseFloat(parts[2].replace(/,/g,''));
+    const price = parseFloat(parts[3]);
+    const gainPct = parts[5].trim();
+    const optDayChng = parseFloat((parts[7] || '').replace(/[$,\s]/g,'')) || 0;
+    const itmStatus = parts[8].trim();
+    const dte = parts[9].trim();
+    const mktVal = parseFloat(parts[10].replace(/[$, ]/g,''));
+    const gain = parseFloat(parts[11].replace(/[$, ]/g,'')) || 0;
+    const marginRaw = parts[12] || '';
+    const marginMatch = marginRaw.match(/\$([0-9,]+\.?\d*)/);
+    const margin = marginMatch ? parseFloat(marginMatch[1].replace(/,/g,'')) : 0;
+    let strategy = 'Unknown';
+
+    if (marginRaw.includes('Covered Call')) strategy = 'Covered Call';
+    else if (marginRaw.includes('Credit Spread')) strategy = 'Credit Spread';
+    else if (marginRaw.includes('Uncovered')) strategy = 'Naked / Uncovered';
+    else if (marginRaw === '-') strategy = 'Long Option';
+
+    const expMatch = symbol.match(/(\d{2}\/\d{2}\/\d{4})/);
+    if (!expMatch) continue;
+    const exp = expMatch[1];
+
+    const optType = symbol.includes(' C') ? 'CALL' : 'PUT';
+    const strikeMatch = symbol.trim().match(/(\d+\.?\d*)\s+[CP]$/);
+    const strike = strikeMatch ? strikeMatch[1] : '';
+    const underlying = symbol.split(' ')[0];
+
+    if (isNaN(qty) || isNaN(mktVal)) continue;
+
+    parsed.push({
+      symbol, underlying, exp, dte, strike,
+      type: optType,
+      qty,
+      price: isNaN(price) ? 0 : price,
+      itm: itmStatus,
+      mkt_val: mktVal,
+      gain,
+      direction: qty < 0 ? 'SHORT' : 'LONG',
+      margin: margin || 0,
+      strategy,
+      gainPct
+    });
+  }
+
+  // Attach stock prices to options and recalculate ITM from live price
+  parsed.forEach(o => {
+    o.stockPrice = stockPrices[o.underlying] || null;
+    if (o.stockPrice && o.strike) {
+      const strike = parseFloat(o.strike);
+      const stock  = o.stockPrice;
+      if (o.type === 'PUT')  o.itm = stock < strike ? 'ITM' : 'OTM';
+      if (o.type === 'CALL') o.itm = stock > strike ? 'ITM' : 'OTM';
+    }
+  });
+
+  return { options: parsed, holdings };
+}
+
+// ── View Switcher ─────────────────────────────────────────────
+function switchView(view) {
+  const views = { expiration: 'view-expiration', strategy: 'view-strategy', holdings: 'view-holdings', recommendations: 'view-recommendations', close: 'view-close', assignment: 'view-assignment' };
+  const btns  = { expiration: 'btn-exp', strategy: 'btn-strat', holdings: 'btn-hold', recommendations: 'btn-rec', close: 'btn-close', assignment: 'btn-assign' };
+  Object.keys(views).forEach(v => {
+    document.getElementById(views[v]).style.display = v === view ? 'block' : 'none';
+    document.getElementById(btns[v]).classList.toggle('active', v === view);
+  });
+}
+
+// ── AI Recommendations ────────────────────────────────────────
+let _portfolioSnapshot = null;
+
+async function generateRecommendations() {
+  if (!_portfolioSnapshot) {
+    document.getElementById('rec-container').innerHTML = `<div class="rec-loading"><div>⚠️ Please upload a CSV file first</div></div>`;
+    return;
+  }
+
+  const container = document.getElementById('rec-container');
+  container.innerHTML = `<div class="rec-loading"><div class="spinner"></div><div style="font-size:14px;font-weight:600;color:var(--text)">Analyzing your portfolio...</div><div style="font-size:12px;margin-top:6px">AI is reviewing positions, risk exposure, and opportunities</div></div>`;
+
+  const { options, holdings } = _portfolioSnapshot;
+
+  const itmShorts = options.filter(o => o.direction === 'SHORT' && o.itm === 'ITM');
+  const otmShorts = options.filter(o => o.direction === 'SHORT' && o.itm === 'OTM');
+  const totalMarginHeld = options.filter(o => o.direction === 'SHORT').reduce((s,o) => s + (o.margin||0), 0);
+  const totalITMExposure = itmShorts.reduce((s,o) => s + Math.abs(o.mkt_val), 0);
+  const totalITMPL = itmShorts.reduce((s,o) => s + o.gain, 0);
+
+  const portfolioSummary = {
+    accountValue: 857626,
+    totalMarginHeld,
+    totalITMExposure,
+    totalITMPL,
+    itmPositions: itmShorts.map(o => ({
+      symbol: o.underlying, type: o.type, strike: o.strike, exp: o.exp, dte: o.dte,
+      mktVal: o.mkt_val, gain: o.gain, gainPct: o.gainPct, stockPrice: o.stockPrice, margin: o.margin, strategy: o.strategy,
+    })),
+    otmPositions: otmShorts.map(o => ({
+      symbol: o.underlying, type: o.type, strike: o.strike, exp: o.exp, dte: o.dte,
+      mktVal: o.mkt_val, gain: o.gain, gainPct: o.gainPct, stockPrice: o.stockPrice,
+      roc: o.margin > 0 ? ((Math.abs(o.mkt_val) - o.gain) / o.margin * 100).toFixed(1) : null,
+    })),
+    holdings: holdings.map(h => ({ ticker: h.ticker, qty: h.qty, price: h.price, gain: h.gainDollar, gainPct: h.gainPct, mktVal: h.mktVal })),
+  };
+
+  const prompt = `You are an expert options and equity portfolio analyst. Analyze this portfolio and provide actionable recommendations.
+
+PORTFOLIO DATA:
+${JSON.stringify(portfolioSummary, null, 2)}
+
+Provide a JSON response with this exact structure:
+{
+  "summary": "2-3 sentence overview of the portfolio's current situation and key risks",
+  "recommendations": [
+    {
+      "priority": "urgent|warning|positive|info",
+      "category": "Risk Management|Income|Rolling|Closing|Hedging|Opportunity",
+      "title": "short action title",
+      "tickers": ["TICKER1"],
+      "body": "2-3 sentences with specific actionable advice including price levels, strikes, and timing"
+    }
+  ]
+}
+
+Focus on:
+1. ITM positions that need immediate attention (close, roll, or manage)
+2. Positions approaching expiration with risk
+3. High-ROC OTM positions to consider closing early for profit
+4. Holdings with covered calls that may be called away
+5. Concentration risk or portfolio balance issues
+6. Any positions with unusually large losses
+7. Opportunities to improve income or reduce risk
+
+Be specific with tickers, strikes, and actionable steps. Prioritize by urgency. Return ONLY valid JSON, no markdown.`;
+
+  const _inputKey = (document.getElementById('gemini-key-input')?.value || '').trim();
+  const GEMINI_API_KEY = _inputKey || localStorage.getItem('gemini_api_key') || '';
+
+  if (!GEMINI_API_KEY) {
+    container.innerHTML = `<div class="rec-loading"><div style="font-size:24px;margin-bottom:12px">🔑</div><div style="font-size:14px;font-weight:600;color:var(--warn)">API Key Required</div><div style="font-size:12px;margin-top:8px;color:var(--text2);max-width:400px;margin-left:auto;margin-right:auto">Paste your Gemini API key in the field above and click <strong>Save Key</strong>, then try again. Get a key at <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--accent2)">aistudio.google.com</a></div></div>`;
+    return;
+  }
+
+  try {
+    const MODELS = ['gemini-2.0-flash','gemini-1.5-pro-latest','gemini-1.5-flash-latest','gemini-pro'];
+    let response, data, lastErr = '', usedModel = '';
+
+    container.innerHTML = `<div class="rec-loading"><div class="spinner"></div><div id="debug-status" style="font-size:13px;color:var(--text2);margin-top:12px;font-family:monospace">Starting...</div></div>`;
+
+    const dbg = msg => {
+      const el = document.getElementById('debug-status');
+      if (el) el.innerHTML += '<br>' + msg;
+      console.log('[Gemini]', msg);
+    };
+
+    dbg('Key loaded: ' + (GEMINI_API_KEY ? '✅ (' + GEMINI_API_KEY.slice(0,8) + '...)' : '❌ MISSING'));
+    dbg('Prompt size: ' + prompt.length + ' chars');
+
+    for (const model of MODELS) {
+      dbg('Trying model: ' + model + '...');
+      try {
+        response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 0.4, maxOutputTokens: 8192 }
+            })
+          }
+        );
+        data = await response.json();
+        if (response.ok && !data.error) {
+          usedModel = model;
+          dbg('✅ Success with: ' + model + ' (HTTP ' + response.status + ')');
+          break;
+        }
+        lastErr = (data.error && data.error.message) || ('HTTP ' + response.status);
+        dbg('❌ ' + model + ' failed: ' + lastErr);
+      } catch(fetchErr) {
+        dbg('❌ ' + model + ' fetch error: ' + fetchErr.message);
+        lastErr = fetchErr.message;
+      }
+    }
+
+    if (!response || !data || (!response.ok && data.error)) {
+      throw new Error('All models failed. Last error: ' + lastErr);
+    }
+
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    if (!text) throw new Error('Empty response from Gemini — try again');
+    const clean = text.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+
+    renderRecommendations(parsed);
+  } catch (err) {
+    container.innerHTML = `
+      <div class="rec-loading">
+        <div style="font-size:24px;margin-bottom:12px">⚠️</div>
+        <div style="font-size:14px;font-weight:700;color:var(--danger)">Recommendations Failed</div>
+        <div style="font-size:12px;margin-top:8px;color:var(--text2);max-width:480px;margin-left:auto;margin-right:auto;line-height:1.6">
+          ${err.message}
+        </div>
+        <div style="margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+          <button onclick="generateRecommendations()" style="background:var(--accent2);color:#fff;border:none;padding:8px 20px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;font-family:Helvetica,Arial,sans-serif">🔄 Try Again</button>
+          <a href="https://aistudio.google.com/app/apikey" target="_blank" style="background:transparent;color:var(--accent2);border:1px solid var(--accent2);padding:8px 16px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;font-family:Helvetica,Arial,sans-serif;text-decoration:none">🔑 Get New API Key</a>
+        </div>
+      </div>`;
+  }
+}
+
+function renderRecommendations(data) {
+  const container = document.getElementById('rec-container');
+  const iconMap = { urgent: '🚨', warning: '⚠️', positive: '✅', info: '💡' };
+  const labelMap = { urgent: 'Urgent', warning: 'Warning', positive: 'Opportunity', info: 'Info' };
+
+  const urgentRecs  = data.recommendations.filter(r => r.priority === 'urgent');
+  const warningRecs = data.recommendations.filter(r => r.priority === 'warning');
+  const otherRecs   = data.recommendations.filter(r => r.priority !== 'urgent' && r.priority !== 'warning');
+
+  const makeCard = (rec) => `
+    <div class="rec-card ${rec.priority}">
+      <div class="rec-tag ${rec.priority}">${iconMap[rec.priority] || '💡'} ${labelMap[rec.priority] || rec.priority} · ${rec.category}</div>
+      <div class="rec-title">${rec.title}</div>
+      <div style="margin-bottom:8px">${(rec.tickers||[]).map(t => `<span class="rec-ticker-pill">${t}</span>`).join('')}</div>
+      <div class="rec-body">${rec.body}</div>
+    </div>`;
+
+  const makeSection = (title, recs) => recs.length === 0 ? '' : `
+    <div class="rec-section-title">${title}</div>
+    <div class="rec-grid">${recs.map(makeCard).join('')}</div>`;
+
+  container.innerHTML = `
+    <div class="ai-summary">
+      <h3>📊 Portfolio Overview</h3>
+      ${data.summary}
+    </div>
+    <button onclick="generateRecommendations()" style="float:right;margin-bottom:12px;background:transparent;border:1px solid var(--border);color:var(--text2);padding:6px 14px;border-radius:6px;font-size:11px;cursor:pointer;font-family:Helvetica,Arial,sans-serif">🔄 Refresh</button>
+    ${makeSection('🚨 Urgent Action Required', urgentRecs)}
+    ${makeSection('⚠️ Monitor & Consider Action', warningRecs)}
+    ${makeSection('✅ Opportunities & Info', otherRecs)}`;
+}
+
+// ── Render Holdings View ──────────────────────────────────────
+function renderHoldingsView(holdings) {
+  if (!holdings.length) return;
+  const wrap = document.getElementById('holdings-table-wrap');
+
+  const totalMktVal = holdings.reduce((s,h) => s + h.mktVal, 0);
+  const totalGain   = holdings.reduce((s,h) => s + h.gainDollar, 0);
+  const totalDayChg = holdings.reduce((s,h) => s + h.dayChngDollar, 0);
+  const totalCost   = holdings.reduce((s,h) => s + h.costBasis, 0);
+  const totalROC    = totalCost > 0 ? (totalGain / totalCost * 100) : 0;
+
+  const headers = [
+    { label: 'Ticker',     key: 'ticker',        align: 'left'  },
+    { label: 'Qty',        key: 'qty',            align: 'right' },
+    { label: 'Price',      key: 'price',          align: 'right' },
+    { label: 'Cost/Share', key: 'costPerShare',   align: 'right' },
+    { label: 'Day Chg',    key: 'dayChngDollar',  align: 'right' },
+    { label: 'Mkt Value',  key: 'mktVal',         align: 'right' },
+    { label: 'Cost Basis', key: 'costBasis',      align: 'right' },
+    { label: 'Gain $',     key: 'gainDollar',     align: 'right' },
+    { label: 'Gain %',     key: '_gainPctNum',    align: 'right' },
+    { label: '% of Acct',  key: '_pctAcctNum',    align: 'right' },
+  ];
+
+  const enrich = h => ({
+    ...h,
+    _gainPctNum: parseFloat((h.gainPct||'0').replace('%','')),
+    _pctAcctNum: parseFloat((h.pctOfAcct||'0').replace('%','')),
+  });
+
+  let data = holdings.map(enrich);
+  let sortKey = null, sortDir = 1;
+
+  wrap.innerHTML = '';
+
+  const lbl = document.createElement('div');
+  lbl.className = 'section-label';
+  lbl.style.cssText = 'color:var(--accent2);background:rgba(0,80,204,0.04);border-bottom:1px solid var(--border);padding:8px 16px;font-size:10px;text-transform:uppercase;letter-spacing:.1em;display:flex;align-items:center;gap:8px';
+  lbl.innerHTML = `<span class="dot blue"></span>Stock Holdings — ${holdings.length} Positions`;
+  wrap.appendChild(lbl);
+
+  const table = document.createElement('table');
+  const thead = document.createElement('thead');
+  const trh   = document.createElement('tr');
+  const tbody = document.createElement('tbody');
+
+  const buildRow = (h) => {
+    const gainCls    = h.gainDollar >= 0 ? 'pl-positive' : 'pl-negative';
+    const dayCls     = h.dayChngDollar >= 0 ? 'pl-positive' : 'pl-negative';
+    const gainPctCls = h._gainPctNum >= 0 ? 'pl-positive' : 'pl-negative';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><div class="ticker">${h.ticker}</div></td>
+      <td class="right qty-cell">${h.qty.toLocaleString()}</td>
+      <td class="right" style="font-weight:600">$${h.price.toFixed(2)}</td>
+      <td class="right" style="color:var(--text2)">$${h.costPerShare.toFixed(2)}</td>
+      <td class="right ${dayCls}">${h.dayChngDollar >= 0 ? '+' : ''}$${Math.abs(h.dayChngDollar).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
+      <td class="right mktval">$${h.mktVal.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
+      <td class="right" style="color:var(--text2)">$${h.costBasis.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
+      <td class="right ${gainCls}">${h.gainDollar >= 0 ? '+' : ''}$${Math.abs(h.gainDollar).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
+      <td class="right ${gainPctCls}" style="font-weight:600">${h.gainPct}</td>
+      <td class="right" style="color:var(--muted)">${h.pctOfAcct}</td>`;
+    return tr;
+  };
+
+  const buildTotals = () => {
+    const tr = document.createElement('tr');
+    tr.className = 'totals-row';
+    tr.innerHTML = `
+      <td colspan="4" style="color:var(--text2);font-size:11px;text-transform:uppercase;letter-spacing:.08em">Total (${holdings.length} stocks)</td>
+      <td class="right ${totalDayChg >= 0 ? 'pl-positive' : 'pl-negative'}">${totalDayChg >= 0 ? '+' : ''}$${Math.abs(totalDayChg).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
+      <td class="right mktval">$${totalMktVal.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0})}</td>
+      <td class="right" style="color:var(--text2)">$${totalCost.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0})}</td>
+      <td class="right ${totalGain >= 0 ? 'pl-positive' : 'pl-negative'}">${totalGain >= 0 ? '+' : ''}$${Math.abs(totalGain).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0})}</td>
+      <td class="right ${totalROC >= 0 ? 'pl-positive' : 'pl-negative'}" style="font-weight:600">${totalROC >= 0 ? '+' : ''}${totalROC.toFixed(1)}%</td>
+      <td></td>`;
+    return tr;
+  };
+
+  const renderRows = () => {
+    tbody.innerHTML = '';
+    data.forEach(h => tbody.appendChild(buildRow(h)));
+    tbody.appendChild(buildTotals());
+  };
+
+  headers.forEach(h => {
+    const th = document.createElement('th');
+    th.textContent = h.label;
+    th.className = (h.align === 'right' ? 'right ' : '') + 'sortable';
+    th.onclick = () => {
+      if (sortKey === h.key) sortDir *= -1;
+      else { sortKey = h.key; sortDir = 1; }
+      trh.querySelectorAll('th').forEach(el => el.classList.remove('asc','desc'));
+      th.classList.add(sortDir === 1 ? 'asc' : 'desc');
+      data.sort((a,b) => {
+        let av = a[h.key], bv = b[h.key];
+        if (av == null) av = -Infinity;
+        if (bv == null) bv = -Infinity;
+        if (typeof av === 'string') return sortDir * av.localeCompare(bv);
+        return sortDir * (av - bv);
+      });
+      renderRows();
+    };
+    trh.appendChild(th);
+  });
+
+  thead.appendChild(trh);
+  table.appendChild(thead);
+  renderRows();
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+}
+
+// ── Render Strategy View ──────────────────────────────────────
+function renderStrategyView(options) {
+  const container = document.getElementById('strategy-container');
+  if (!container) return;
+  container.innerHTML = '';
+
+  const strategyOrder = ['Covered Call', 'Naked / Uncovered', 'Credit Spread', 'Long Option', 'Unknown'];
+  const strategyConfig = {
+    'Covered Call':      { icon: '📈', color: 'var(--accent2)', bg: 'rgba(0,80,204,0.07)',  desc: 'Short calls against held stock' },
+    'Naked / Uncovered': { icon: '⚡', color: 'var(--danger)',  bg: 'rgba(217,43,74,0.07)', desc: 'Unhedged short options' },
+    'Credit Spread':     { icon: '↕️', color: 'var(--accent)',  bg: 'rgba(0,168,107,0.07)', desc: 'Defined-risk vertical spreads' },
+    'Long Option':       { icon: '🔮', color: 'var(--warn)',    bg: 'rgba(196,127,0,0.07)', desc: 'Debit positions and hedges' },
+    'Unknown':           { icon: '❓', color: 'var(--muted)',   bg: 'rgba(0,0,0,0.03)',     desc: 'Unclassified positions' },
+  };
+
+  const byStrategy = {};
+  options.forEach(o => {
+    const strat = (o.strategy === 'Unknown' && o.direction === 'LONG') ? 'Long Option' : o.strategy;
+    if (!byStrategy[strat]) byStrategy[strat] = [];
+    byStrategy[strat].push({...o, strategy: strat});
+  });
+
+  const buildStratTable = (rows, labelText, dotColor) => {
+    if (!rows.length) return null;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'table-wrap';
+
+    const lbl = document.createElement('div');
+    lbl.className = 'strat-divider';
+    lbl.innerHTML = `<span class="dot ${dotColor}"></span>${labelText} <span style="color:var(--muted);font-weight:400">(${rows.length})</span>`;
+    wrap.appendChild(lbl);
+
+    const table = document.createElement('table');
+    const thead = document.createElement('thead');
+    const tbody = document.createElement('tbody');
+
+    const headers = [
+      { label: 'Symbol',           key: 'underlying',    align: 'left'  },
+      { label: 'Exp',              key: 'exp',           align: 'left'  },
+      { label: 'DTE',              key: 'dte',           align: 'right' },
+      { label: 'Stock',            key: 'stockPrice',    align: 'right' },
+      { label: '% Strike vs Stock',key: '_pctFromStrike',align: 'right' },
+      { label: 'Strike',           key: '_strikeNum',    align: 'right' },
+      { label: 'Qty',              key: 'qty',           align: 'right' },
+      { label: 'Opt Price',        key: 'price',         align: 'right' },
+      { label: 'ITM',              key: 'itm',           align: 'left'  },
+      { label: 'Margin',           key: 'margin',        align: 'right' },
+      { label: 'ROC',              key: '_roc',          align: 'right' },
+      { label: 'Mkt Value',        key: 'mkt_val',       align: 'right' },
+      { label: 'P&L',              key: 'gain',          align: 'right' },
+      { label: 'Gain %',           key: '_gainPctNum',   align: 'right' },
+    ];
+
+    const enrich = r => {
+      const strike = parseFloat(r.strike) || 0;
+      const stock  = r.stockPrice || 0;
+      return {
+        ...r,
+        _strikeNum:      strike,
+        _gainPctNum:     parseFloat((r.gainPct||'0').replace('%','')),
+        _pctFromStrike:  stock > 0 && strike > 0 ? (stock - strike) / strike * 100 : null,
+        _roc: (r.direction === 'SHORT' && r.margin > 0)
+                ? (Math.abs(r.mkt_val) - r.gain) / r.margin * 100
+                : -Infinity,
+      };
+    };
+
+    let data = rows.map(enrich).sort((a,b) => new Date(a.exp) - new Date(b.exp));
+    let sortKey = null, sortDir = 1;
+
+    const totalMktVal    = rows.reduce((s,p) => s + p.mkt_val, 0);
+    const totalGain      = rows.reduce((s,p) => s + p.gain, 0);
+    const totalMarginRow = rows.reduce((s,p) => s + (p.margin||0), 0);
+    const totalPremium   = rows.filter(p => p.direction === 'SHORT').reduce((s,p) => s + (Math.abs(p.mkt_val) - p.gain), 0);
+    const totalRoc       = totalMarginRow > 0 ? (totalPremium / totalMarginRow * 100) : null;
+
+    const buildRow = p => {
+      const sp  = p.stockPrice != null ? '$' + p.stockPrice.toFixed(2) : '—';
+      const mg  = p.margin > 0 ? fmt(p.margin) : '—';
+      const roc = p._roc !== -Infinity ? p._roc : null;
+      const rocStr   = roc != null ? roc.toFixed(1) + '%' : '—';
+      const rocColor = roc != null ? (roc >= 5 ? 'var(--accent)' : roc >= 2 ? 'var(--warn)' : 'var(--text2)') : 'var(--text2)';
+      const dteNum   = parseInt(p.dte);
+      const dteColor = dteNum <= 4 ? 'var(--danger)' : dteNum <= 7 ? 'var(--warn)' : 'var(--text2)';
+      const typeIcon = p.type === 'PUT' ? '📉' : '📈';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span class="ticker">${p.underlying}</span>
+            <span style="font-size:10px">${typeIcon}</span>
+            ${p.itm === 'ITM' ? `<span style="font-size:9px;background:rgba(217,43,74,0.12);color:var(--danger);padding:1px 5px;border-radius:3px;font-weight:700">ITM</span>` : ''}
+          </div>
+          <div class="strike-info">$${p.strike} ${p.type}</div>
+        </td>
+        <td style="color:var(--text2);font-size:11px">${p.exp}</td>
+        <td class="right" style="color:${dteColor};font-weight:600">${p.dte}</td>
+        <td class="right" style="font-weight:600">${sp}</td>
+        ${p._pctFromStrike != null ? `<td class="right" style="font-weight:800;font-size:15px;color:${p._pctFromStrike >= 0 ? 'var(--accent)' : 'var(--danger)'};background:${p._pctFromStrike >= 0 ? 'rgba(0,168,107,0.07)' : 'rgba(217,43,74,0.07)'}">
+          ${p._pctFromStrike >= 0 ? '+' : ''}${p._pctFromStrike.toFixed(2)}%</td>` : `<td class="right" style="color:var(--muted)">—</td>`}
+        <td class="right" style="color:var(--text2)">$${p.strike}</td>
+        <td class="right qty-cell">${p.qty > 0 ? '+' : ''}${p.qty}</td>
+        <td class="right">$${p.price.toFixed(2)}</td>
+        <td><span class="itm-badge ${p.itm.toLowerCase()}">${p.itm}</span></td>
+        <td class="right" style="color:var(--warn)">${mg}</td>
+        <td class="right" style="color:${rocColor};font-weight:600">${rocStr}</td>
+        <td class="right mktval">${fmt(p.mkt_val)}</td>
+        <td class="right ${plClass(p.gain)}">${fmtSigned(p.gain)}</td>
+        <td class="right ${plClass(p._gainPctNum)}" style="font-weight:700">${p.gainPct || '—'}</td>`;
+      return tr;
+    };
+
+    const buildTotals = () => {
+      const tr = document.createElement('tr');
+      tr.className = 'totals-row';
+      tr.innerHTML = `
+        <td colspan="9" style="color:var(--text2);font-size:11px;text-transform:uppercase;letter-spacing:.08em">Total (${rows.length})</td>
+        <td class="right" style="color:var(--warn);font-weight:600">${totalMarginRow > 0 ? fmt(totalMarginRow) : '—'}</td>
+        <td class="right" style="font-weight:600">${totalRoc != null ? totalRoc.toFixed(1)+'%' : '—'}</td>
+        <td class="right mktval">${fmt(totalMktVal)}</td>
+        <td class="right ${plClass(totalGain)}">${fmtSigned(totalGain)}</td>
+        <td></td>`;
+      return tr;
+    };
+
+    const renderRows = () => {
+      tbody.innerHTML = '';
+      data.forEach(p => tbody.appendChild(buildRow(p)));
+      tbody.appendChild(buildTotals());
+    };
+
+    const trh = document.createElement('tr');
+    headers.forEach(h => {
+      const th = document.createElement('th');
+      th.textContent = h.label;
+      th.className = (h.align === 'right' ? 'right ' : '') + 'sortable';
+      th.onclick = () => {
+        if (sortKey === h.key) sortDir *= -1;
+        else { sortKey = h.key; sortDir = 1; }
+        trh.querySelectorAll('th').forEach(el => el.classList.remove('asc','desc'));
+        th.classList.add(sortDir === 1 ? 'asc' : 'desc');
+        data.sort((a,b) => {
+          let av = a[h.key], bv = b[h.key];
+          if (av == null) av = -Infinity;
+          if (bv == null) bv = -Infinity;
+          if (typeof av === 'string') return sortDir * av.localeCompare(bv);
+          return sortDir * (av - bv);
+        });
+        renderRows();
+      };
+      trh.appendChild(th);
+    });
+
+    thead.appendChild(trh);
+    table.appendChild(thead);
+    renderRows();
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    return wrap;
+  };
+
+  strategyOrder.forEach(strat => {
+    const positions = byStrategy[strat];
+    if (!positions || !positions.length) return;
+
+    const cfg    = strategyConfig[strat] || strategyConfig['Unknown'];
+    const shorts = positions.filter(p => p.direction === 'SHORT');
+    const totalPL     = positions.reduce((s,p) => s + p.gain, 0);
+    const totalMargin = shorts.reduce((s,p) => s + (p.margin||0), 0);
+    const totalPremium = shorts.reduce((s,p) => s + (Math.abs(p.mkt_val) - p.gain), 0);
+    const roc      = totalMargin > 0 ? (totalPremium / totalMargin * 100) : null;
+    const itmCount = shorts.filter(p => p.itm === 'ITM').length;
+    const totalMktVal = positions.reduce((s,p) => s + p.mkt_val, 0);
+
+    const puts  = positions.filter(p => p.type === 'PUT');
+    const calls = positions.filter(p => p.type === 'CALL');
+
+    const section = document.createElement('div');
+    section.className = 'strategy-section';
+
+    const header = document.createElement('div');
+    header.className = 'strategy-header';
+    header.style.background = cfg.bg;
+    header.innerHTML = `
+      <div class="strategy-header-left">
+        <div class="strategy-badge" style="background:${cfg.bg};color:${cfg.color}">${cfg.icon}</div>
+        <div>
+          <div class="strategy-title">
+            ${strat}
+            ${itmCount > 0 ? `<span style="font-size:10px;background:rgba(217,43,74,0.15);color:var(--danger);padding:2px 8px;border-radius:4px;margin-left:6px;font-weight:700">⚠ ${itmCount} ITM</span>` : ''}
+          </div>
+          <div class="strategy-subtitle">${cfg.desc} · ${positions.length} position${positions.length !== 1 ? 's' : ''}</div>
+        </div>
+      </div>
+      <div class="strategy-kpis">
+        <div class="strategy-kpi">
+          <div class="kpi-label">Mkt Value</div>
+          <div class="kpi-val" style="color:var(--text)">${fmt(totalMktVal)}</div>
+        </div>
+        <div class="strategy-kpi">
+          <div class="kpi-label">Total P&L</div>
+          <div class="kpi-val ${plClass(totalPL)}">${fmtSigned(totalPL)}</div>
+        </div>
+        ${totalMargin > 0 ? `
+        <div class="strategy-kpi">
+          <div class="kpi-label">Margin</div>
+          <div class="kpi-val" style="color:var(--warn)">${fmt(totalMargin)}</div>
+        </div>
+        <div class="strategy-kpi">
+          <div class="kpi-label">Blended ROC</div>
+          <div class="kpi-val" style="color:${cfg.color}">${roc != null ? roc.toFixed(1)+'%' : '—'}</div>
+        </div>` : ''}
+        ${puts.length > 0 && calls.length > 0 ? `
+        <div class="strategy-kpi">
+          <div class="kpi-label">Puts / Calls</div>
+          <div class="kpi-val" style="color:var(--text2)">${puts.length}P / ${calls.length}C</div>
+        </div>` : ''}
+      </div>`;
+    section.appendChild(header);
+
+    const allTable = buildStratTable(positions, '', '');
+    if (allTable) {
+      const divider = allTable.querySelector('.strat-divider');
+      if (divider) divider.remove();
+      allTable.style.borderTop = `1px solid ${cfg.bg === 'rgba(0,0,0,0.03)' ? 'var(--border)' : cfg.bg.replace('0.07','0.2')}`;
+      section.appendChild(allTable);
+    }
+
+    container.appendChild(section);
+  });
+}
+
+// ── Render Dashboard ─────────────────────────────────────────
+const fmt = (n) => {
+  const abs = Math.abs(n);
+  const s = abs >= 1000 ? '$' + abs.toLocaleString('en-US', {minimumFractionDigits:0,maximumFractionDigits:0}) : '$' + abs.toFixed(2);
+  return n < 0 ? '-' + s : s;
+};
+const fmtSigned = (n) => (n >= 0 ? '+' : '') + fmt(n);
+const plClass = (n) => n > 0 ? 'pl-positive' : n < 0 ? 'pl-negative' : 'pl-neutral';
+
+function renderDashboard(options) {
+  const byExp = {};
+  options.forEach(o => {
+    if (!byExp[o.exp]) byExp[o.exp] = [];
+    byExp[o.exp].push(o);
+  });
+  const exps = Object.keys(byExp).sort((a,b) => new Date(a)-new Date(b));
+
+  let totalMaxIncome = 0, totalOtmPL = 0, totalItmExp = 0, totalItmPL = 0, totalMargin = 0;
+  options.forEach(o => {
+    if (o.direction === 'SHORT' && o.itm === 'OTM') { totalMaxIncome += Math.abs(o.mkt_val); totalOtmPL += o.gain; }
+    if (o.direction === 'SHORT' && o.itm === 'ITM') { totalItmExp += Math.abs(o.mkt_val); totalItmPL += o.gain; }
+    if (o.direction === 'SHORT') totalMargin += (o.margin || 0);
+  });
+
+  document.getElementById('total-max-income').textContent = fmt(totalMaxIncome);
+  document.getElementById('total-otm-pl').textContent = fmtSigned(totalOtmPL);
+  document.getElementById('total-otm-pl').className = 'value ' + plClass(totalOtmPL);
+  document.getElementById('total-itm-exposure').textContent = fmt(totalItmExp);
+  document.getElementById('total-itm-pl').textContent = fmtSigned(totalItmPL);
+  document.getElementById('total-itm-pl').className = 'value ' + plClass(totalItmPL);
+  document.getElementById('total-margin').textContent = fmt(totalMargin);
+
+  const tabsEl = document.getElementById('tabs');
+  const sectionsEl = document.getElementById('sections');
+  tabsEl.innerHTML = '';
+  sectionsEl.innerHTML = '';
+
+  exps.forEach((exp, idx) => {
+    const positions = byExp[exp];
+    const hasItm = positions.some(p => p.direction === 'SHORT' && p.itm === 'ITM');
+    const dteVal = positions[0]?.dte || '';
+    const itmCount = positions.filter(p => p.direction === 'SHORT' && p.itm === 'ITM').length;
+
+    const tab = document.createElement('button');
+    tab.className = 'tab' + (idx === 0 ? ' active' : '') + (hasItm ? ' has-itm' : '');
+    tab.dataset.exp = exp;
+    tab.innerHTML = `${exp} <span class="badge">${itmCount > 0 ? '⚠ '+itmCount+' ITM' : positions.length + ' pos'}</span>`;
+    tab.onclick = () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.exp-section').forEach(s => s.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('section-' + exp.replace(/\//g,'-')).classList.add('active');
+    };
+    tabsEl.appendChild(tab);
+
+    const shorts_otm = positions.filter(p => p.direction === 'SHORT' && p.itm === 'OTM' && p.strategy !== 'Credit Spread');
+    const shorts_itm = positions.filter(p => p.direction === 'SHORT' && p.itm === 'ITM' && p.strategy !== 'Credit Spread');
+    const longs = positions.filter(p => p.direction === 'LONG' && p.strategy !== 'Credit Spread');
+
+    // ── Credit Spread P&L grouping ────────────────────────────
+    const spreadLegs = positions.filter(p => p.strategy === 'Credit Spread');
+
+    // Group legs by underlying + option type (put spread = two puts, call spread = two calls)
+    const spreadGroups = {};
+    spreadLegs.forEach(leg => {
+      const key = leg.underlying + '|' + leg.type;
+      if (!spreadGroups[key]) spreadGroups[key] = [];
+      spreadGroups[key].push(leg);
+    });
+
+    // Build one summary row per spread pair
+    const spreadRows = Object.values(spreadGroups).map(legs => {
+      const shortLeg = legs.find(l => l.direction === 'SHORT') || legs[0];
+      const longLeg  = legs.find(l => l.direction === 'LONG');
+      const netGain   = legs.reduce((s, l) => s + l.gain, 0);
+      const netMktVal = legs.reduce((s, l) => s + l.mkt_val, 0);
+      const shortStrike = parseFloat(shortLeg?.strike) || 0;
+      const longStrike  = parseFloat(longLeg?.strike)  || 0;
+      const width = Math.abs(shortStrike - longStrike);
+      const contracts = shortLeg ? Math.abs(shortLeg.qty) : 1;
+      // Original credit collected = short premium received minus long premium paid
+      const shortPremium = shortLeg ? (Math.abs(shortLeg.mkt_val) - shortLeg.gain) : 0;
+      const longPremium  = longLeg  ? (Math.abs(longLeg.mkt_val)  - longLeg.gain)  : 0;
+      const netCredit = shortPremium - longPremium;
+      const maxLoss = width > 0 ? (width * contracts * 100) - netCredit : null;
+      const isITM = shortLeg?.itm === 'ITM';
+      const stockPrice = shortLeg?.stockPrice || null;
+      return { underlying: shortLeg.underlying, type: shortLeg.type, exp: shortLeg.exp, dte: shortLeg.dte,
+               shortStrike, longStrike, width, contracts, netGain, netMktVal, netCredit, maxLoss, stockPrice, isITM, legs };
+    });
+
+    // Split by type
+    const shorts_otm_puts  = shorts_otm.filter(p => p.type === 'PUT');
+    const shorts_otm_calls = shorts_otm.filter(p => p.type === 'CALL');
+    const shorts_itm_puts  = shorts_itm.filter(p => p.type === 'PUT');
+    const shorts_itm_calls = shorts_itm.filter(p => p.type === 'CALL');
+    const longs_puts       = longs.filter(p => p.type === 'PUT');
+    const longs_calls      = longs.filter(p => p.type === 'CALL');
+
+    const expMaxIncome = shorts_otm.reduce((s,p) => s + Math.abs(p.mkt_val), 0);
+    const expOtmPL = shorts_otm.reduce((s,p) => s + p.gain, 0);
+    const expItmExp = shorts_itm.reduce((s,p) => s + Math.abs(p.mkt_val), 0);
+    const expItmPL = shorts_itm.reduce((s,p) => s + p.gain, 0);
+    const expSpreadPL = spreadRows.reduce((s,r) => s + r.netGain, 0);
+
+    const section = document.createElement('div');
+    section.className = 'exp-section' + (idx === 0 ? ' active' : '');
+    section.id = 'section-' + exp.replace(/\//g,'-');
+
+    let html = `
+      <div class="exp-header">
+        <div class="exp-header-left">
+          <div class="exp-date">${exp}</div>
+          <div class="dte-badge">${dteVal} DTE</div>
+        </div>
+        <div class="exp-totals">
+          <div class="exp-total-item">
+            <div class="lbl">Max Income</div>
+            <div class="val" style="color:var(--accent)">${fmt(expMaxIncome)}</div>
+          </div>
+          <div class="exp-total-item">
+            <div class="lbl">OTM P&L</div>
+            <div class="val ${plClass(expOtmPL)}">${fmtSigned(expOtmPL)}</div>
+          </div>
+          ${spreadRows.length > 0 ? `
+          <div class="exp-total-item">
+            <div class="lbl">Spread P&L</div>
+            <div class="val ${plClass(expSpreadPL)}">${fmtSigned(expSpreadPL)}</div>
+          </div>` : ''}
+          ${expItmExp > 0 ? `
+          <div class="exp-total-item">
+            <div class="lbl">ITM Exposure</div>
+            <div class="val" style="color:var(--danger)">${fmt(expItmExp)}</div>
+          </div>
+          <div class="exp-total-item">
+            <div class="lbl">ITM P&L</div>
+            <div class="val ${plClass(expItmPL)}">${fmtSigned(expItmPL)}</div>
+          </div>` : ''}
+        </div>
+      </div>`;
+
+    const makeTable = (rows, label, cls) => {
+      if (!rows.length) return '';
+      const dotCls = cls === 'otm' ? 'green' : cls === 'itm' ? 'red' : 'blue';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'table-wrap';
+
+      const lbl = document.createElement('div');
+      lbl.className = `section-label ${cls}`;
+      lbl.innerHTML = `<span class="dot ${dotCls}"></span>${label}`;
+      wrap.appendChild(lbl);
+
+      const table = document.createElement('table');
+      const thead = document.createElement('thead');
+      const headers = [
+        { label: 'Position',         key: 'underlying',   align: 'left' },
+        { label: 'Type',             key: 'type',         align: 'left' },
+        { label: 'Qty',              key: 'qty',          align: 'right' },
+        { label: 'Stock Price',      key: 'stockPrice',   align: 'right' },
+        { label: '% Strike vs Stock',key: '_pctFromStrike',align: 'right' },
+        { label: 'Opt Price',        key: 'price',        align: 'right' },
+        { label: 'ITM',              key: 'itm',          align: 'left' },
+        { label: 'Margin',           key: 'margin',       align: 'right' },
+        { label: 'ROC',              key: '_roc',         align: 'right' },
+        { label: 'Mkt Value',        key: 'mkt_val',      align: 'right' },
+        { label: 'P&L',              key: 'gain',         align: 'right' },
+        { label: 'Gain %',           key: '_gainPctNum',  align: 'right' },
+      ];
+
+      let sortKey = null, sortDir = 1;
+
+      const enrich = (r) => {
+        const strike = parseFloat(r.strike) || 0;
+        const stock  = r.stockPrice || 0;
+        return {
+          ...r,
+          _roc: (r.direction === 'SHORT' && r.margin > 0) ? ((Math.abs(r.mkt_val) - r.gain) / r.margin * 100) : -Infinity,
+          _gainPctNum: parseFloat((r.gainPct || '0').replace('%','')) || 0,
+          _pctFromStrike: stock > 0 && strike > 0 ? (stock - strike) / strike * 100 : null,
+        };
+      };
+      let data = rows.map(enrich);
+
+      const buildRow = (p) => {
+        const sp = p.stockPrice != null ? '$' + p.stockPrice.toLocaleString('en-US', {minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
+        const mg = p.margin > 0 ? fmt(p.margin) : '—';
+        const roc = p._roc !== -Infinity ? p._roc : null;
+        const rocStr = roc != null ? roc.toFixed(1) + '%' : '—';
+        const rocColor = roc != null ? (roc >= 5 ? 'var(--accent)' : roc >= 2 ? 'var(--warn)' : 'var(--text2)') : 'var(--text2)';
+        const gainPctCls = plClass(p._gainPctNum);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><div class="ticker">${p.underlying}</div><div class="strike-info">$${p.strike} ${p.type}</div></td>
+          <td><span class="type-badge ${p.type.toLowerCase()}">${p.type}</span></td>
+          <td class="right qty-cell">${p.qty > 0 ? '+' : ''}${p.qty}</td>
+          <td class="right" style="font-weight:600">${sp}</td>
+          ${p._pctFromStrike != null ? `<td class="right" style="font-weight:800;font-size:15px;color:${p._pctFromStrike >= 0 ? 'var(--accent)' : 'var(--danger)'};background:${p._pctFromStrike >= 0 ? 'rgba(0,168,107,0.07)' : 'rgba(217,43,74,0.07)'}">
+            ${p._pctFromStrike >= 0 ? '+' : ''}${p._pctFromStrike.toFixed(2)}%</td>` : `<td class="right" style="color:var(--muted)">—</td>`}
+          <td class="right">$${p.price.toFixed(2)}</td>
+          <td><span class="itm-badge ${p.itm.toLowerCase()}">${p.itm}</span></td>
+          <td class="right" style="color:var(--warn)">${mg}</td>
+          <td class="right" style="color:${rocColor};font-weight:600">${rocStr}</td>
+          <td class="right mktval">${fmt(p.mkt_val)}</td>
+          <td class="right ${plClass(p.gain)}">${fmtSigned(p.gain)}</td>
+          <td class="right ${gainPctCls}" style="font-weight:600">${p.gainPct || '—'}</td>`;
+        return tr;
+      };
+
+      const totalMktVal = rows.reduce((s,p) => s + p.mkt_val, 0);
+      const totalGain   = rows.reduce((s,p) => s + p.gain, 0);
+      const totalMarginRow = rows.reduce((s,p) => s + (p.margin || 0), 0);
+      const totalOrigPremium = rows.filter(p => p.direction === 'SHORT').reduce((s,p) => s + (Math.abs(p.mkt_val) - p.gain), 0);
+      const totalRoc = totalMarginRow > 0 ? (totalOrigPremium / totalMarginRow * 100) : null;
+      const totalRocStr = totalRoc != null ? totalRoc.toFixed(1) + '%' : '—';
+
+      const buildTotalsRow = () => {
+        const tr = document.createElement('tr');
+        tr.className = 'totals-row';
+        tr.innerHTML = `
+          <td colspan="7" style="color:var(--text2);font-size:11px;text-transform:uppercase;letter-spacing:.08em">Total</td>
+          <td class="right" style="color:var(--warn);font-weight:600">${totalMarginRow > 0 ? fmt(totalMarginRow) : '—'}</td>
+          <td class="right" style="font-weight:600">${totalRocStr}</td>
+          <td class="right mktval">${fmt(totalMktVal)}</td>
+          <td class="right ${plClass(totalGain)}">${fmtSigned(totalGain)}</td>
+          <td></td>`;
+        return tr;
+      };
+
+      const tbody = document.createElement('tbody');
+      const renderRows = () => {
+        tbody.innerHTML = '';
+        data.forEach(p => tbody.appendChild(buildRow(p)));
+        tbody.appendChild(buildTotalsRow());
+      };
+
+      const trh = document.createElement('tr');
+      headers.forEach((h, i) => {
+        const th = document.createElement('th');
+        th.textContent = h.label;
+        if (h.align === 'right') th.className = 'right sortable';
+        else th.className = 'sortable';
+        th.onclick = () => {
+          if (sortKey === h.key) sortDir *= -1;
+          else { sortKey = h.key; sortDir = 1; }
+          trh.querySelectorAll('th').forEach(el => el.classList.remove('asc','desc'));
+          th.classList.add(sortDir === 1 ? 'asc' : 'desc');
+          data.sort((a,b) => {
+            let av = a[h.key], bv = b[h.key];
+            if (av == null) av = -Infinity;
+            if (bv == null) bv = -Infinity;
+            if (typeof av === 'string') return sortDir * av.localeCompare(bv);
+            return sortDir * (av - bv);
+          });
+          renderRows();
+        };
+        trh.appendChild(th);
+      });
+      thead.appendChild(trh);
+      table.appendChild(thead);
+      renderRows();
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+      return wrap;
+    };
+
+    // ── Spread table builder ──────────────────────────────────
+    const makeSpreadTable = (rows) => {
+      if (!rows.length) return null;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'table-wrap';
+
+      const lbl = document.createElement('div');
+      lbl.className = 'section-label spread';
+      lbl.innerHTML = `<span class="dot green"></span>↕️ Credit Spreads — Net P&amp;L per Spread (${rows.length} spread${rows.length !== 1 ? 's' : ''})`;
+      wrap.appendChild(lbl);
+
+      const table = document.createElement('table');
+      const thead = document.createElement('thead');
+      const tbody = document.createElement('tbody');
+
+      // Build header row
+      const trh = document.createElement('tr');
+      const colDefs = [
+        { label: 'Symbol',      align: '' },
+        { label: 'Type',        align: '' },
+        { label: 'Short Strike',align: 'right' },
+        { label: 'Long Strike', align: 'right' },
+        { label: 'Width',       align: 'right' },
+        { label: 'Contracts',   align: 'right' },
+        { label: 'Stock Price', align: 'right' },
+        { label: 'Net Mkt Val', align: 'right' },
+        { label: 'Net P&L',     align: 'right' },
+        { label: 'Net Credit',  align: 'right' },
+        { label: 'Max Loss',    align: 'right' },
+        { label: 'P&L %',       align: 'right' },
+      ];
+      colDefs.forEach(c => {
+        const th = document.createElement('th');
+        th.textContent = c.label;
+        if (c.align === 'right') th.className = 'right';
+        trh.appendChild(th);
+      });
+      thead.appendChild(trh);
+
+      let totalNetGain = 0, totalNetMktVal = 0, totalMaxLoss = 0;
+      rows.forEach(r => {
+        totalNetGain   += r.netGain;
+        totalNetMktVal += r.netMktVal;
+        if (r.maxLoss > 0) totalMaxLoss += r.maxLoss;
+
+        const plCls = r.netGain > 0 ? 'pl-positive' : r.netGain < 0 ? 'pl-negative' : 'pl-neutral';
+        const plPct = r.netCredit > 0 ? (r.netGain / r.netCredit * 100) : null;
+        const plPctStr = plPct != null ? (plPct >= 0 ? '+' : '') + plPct.toFixed(1) + '%' : '—';
+        const sp = r.stockPrice != null ? '$' + r.stockPrice.toFixed(2) : '—';
+        const itmTag = r.isITM ? `<span style="font-size:9px;background:rgba(217,43,74,0.12);color:var(--danger);padding:1px 5px;border-radius:3px;font-weight:700;margin-left:4px">ITM</span>` : '';
+        const fmtStrike = v => v > 0 ? '$' + (v % 1 === 0 ? v.toFixed(0) : v.toFixed(2)) : '—';
+
+        // Main spread summary row
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><span class="ticker">${r.underlying}</span>${itmTag}</td>
+          <td><span class="type-badge ${r.type.toLowerCase()}">${r.type}</span></td>
+          <td class="right" style="font-weight:700;color:var(--danger)">${fmtStrike(r.shortStrike)}</td>
+          <td class="right" style="color:var(--accent2)">${fmtStrike(r.longStrike)}</td>
+          <td class="right" style="color:var(--text2)">${r.width > 0 ? '$' + r.width.toFixed(0) : '—'}</td>
+          <td class="right qty-cell">${r.contracts}</td>
+          <td class="right" style="font-weight:600">${sp}</td>
+          <td class="right mktval">${fmt(r.netMktVal)}</td>
+          <td class="right ${plCls}" style="font-weight:700;font-size:15px">${fmtSigned(r.netGain)}</td>
+          <td class="right" style="color:var(--accent)">${r.netCredit > 0 ? fmt(r.netCredit) : '—'}</td>
+          <td class="right" style="color:var(--danger)">${r.maxLoss != null && r.maxLoss > 0 ? fmt(r.maxLoss) : '—'}</td>
+          <td class="right ${plCls}" style="font-weight:700">${plPctStr}</td>`;
+        tbody.appendChild(tr);
+
+        // Expandable leg detail rows (indented, subtle)
+        r.legs.forEach(leg => {
+          const legPlCls = plClass(leg.gain);
+          const legGainPct = parseFloat((leg.gainPct || '0').replace('%',''));
+          const legRow = document.createElement('tr');
+          legRow.className = 'spread-leg-row';
+          legRow.innerHTML = `
+            <td style="padding-left:28px;color:var(--text2)">
+              <span style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)">
+                ${leg.direction === 'SHORT' ? '▼ Short' : '▲ Long'} leg
+              </span>
+              <div style="font-size:12px;color:var(--text2)">$${leg.strike} ${leg.type}</div>
+            </td>
+            <td></td>
+            <td class="right" style="color:var(--text2);font-size:12px">${leg.direction === 'SHORT' ? '$'+leg.strike : ''}</td>
+            <td class="right" style="color:var(--text2);font-size:12px">${leg.direction === 'LONG' ? '$'+leg.strike : ''}</td>
+            <td></td>
+            <td class="right" style="color:var(--muted);font-size:12px">${leg.qty > 0 ? '+' : ''}${leg.qty}</td>
+            <td></td>
+            <td class="right" style="color:var(--text2);font-size:12px">${fmt(leg.mkt_val)}</td>
+            <td class="right ${legPlCls}" style="font-size:12px">${fmtSigned(leg.gain)}</td>
+            <td></td>
+            <td></td>
+            <td class="right ${legPlCls}" style="font-size:12px">${leg.gainPct || '—'}</td>`;
+          tbody.appendChild(legRow);
+        });
+      });
+
+      // Totals row
+      const totTr = document.createElement('tr');
+      totTr.className = 'totals-row';
+      totTr.innerHTML = `
+        <td colspan="7" style="color:var(--text2);font-size:11px;text-transform:uppercase;letter-spacing:.08em">
+          Total (${rows.length} spread${rows.length !== 1 ? 's' : ''})
+        </td>
+        <td class="right mktval">${fmt(totalNetMktVal)}</td>
+        <td class="right ${plClass(totalNetGain)}" style="font-weight:700">${fmtSigned(totalNetGain)}</td>
+        <td></td>
+        <td class="right" style="color:var(--danger);font-weight:600">${totalMaxLoss > 0 ? fmt(totalMaxLoss) : '—'}</td>
+        <td></td>`;
+      tbody.appendChild(totTr);
+
+      table.appendChild(thead);
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+      return wrap;
+    };
+
+    const expHeaderDiv = document.createElement('div');
+    expHeaderDiv.innerHTML = html;
+    section.appendChild(expHeaderDiv);
+
+    const otmPutsTable  = makeTable(shorts_otm_puts,  '📉 OTM Short Puts — Max Income if Expire Worthless', 'otm');
+    const otmCallsTable = makeTable(shorts_otm_calls, '📈 OTM Short Calls — Max Income if Expire Worthless', 'otm');
+    const itmPutsTable  = makeTable(shorts_itm_puts,  '📉 ITM Short Puts — At Risk', 'itm');
+    const itmCallsTable = makeTable(shorts_itm_calls, '📈 ITM Short Calls — At Risk', 'itm');
+    const longPutsTable  = makeTable(longs_puts,  '📉 Long Puts', 'long');
+    const longCallsTable = makeTable(longs_calls, '📈 Long Calls', 'long');
+    const spreadTable   = makeSpreadTable(spreadRows);
+
+    if (otmPutsTable)  section.appendChild(otmPutsTable);
+    if (otmCallsTable) section.appendChild(otmCallsTable);
+    if (itmPutsTable)  section.appendChild(itmPutsTable);
+    if (itmCallsTable) section.appendChild(itmCallsTable);
+    if (longPutsTable)  section.appendChild(longPutsTable);
+    if (longCallsTable) section.appendChild(longCallsTable);
+    if (spreadTable)    section.appendChild(spreadTable);
+
+    sectionsEl.appendChild(section);
+  });
+
+  // ── Cross-expiration: OTM Puts ≥ 60% Gain ──────────────────
+  const closeCandidatesInline = options.filter(o => {
+    const gp = parseFloat((o.gainPct || '0').replace('%',''));
+    return o.direction === 'SHORT' && o.type === 'PUT' && o.itm === 'OTM' && gp >= 60 && o.strategy !== 'Credit Spread';
+  }).sort((a,b) => parseFloat((b.gainPct||'0').replace('%','')) - parseFloat((a.gainPct||'0').replace('%','')));
+
+  if (closeCandidatesInline.length > 0) {
+    const divider = document.createElement('div');
+    divider.style.cssText = 'margin:28px 0 18px;display:flex;align-items:center;gap:12px';
+    divider.innerHTML = `
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);white-space:nowrap">💰 Close Candidates</div>
+      <div style="flex:1;height:2px;background:linear-gradient(to right,var(--accent),transparent)"></div>
+      <div style="font-size:11px;color:var(--text2);white-space:nowrap">OTM Short Puts · Gain ≥ 60% · ${closeCandidatesInline.length} positions</div>`;
+    sectionsEl.appendChild(divider);
+
+    // We need a makeTable-compatible function here — use strategy table style
+    const ccWrap = document.createElement('div');
+    ccWrap.className = 'table-wrap';
+    const ccLbl = document.createElement('div');
+    ccLbl.className = 'section-label otm';
+    ccLbl.innerHTML = `<span class="dot green"></span>OTM Short Puts — ≥60% Gain — Consider Closing to Lock Profit &amp; Free Margin`;
+    ccWrap.appendChild(ccLbl);
+    const ccTable = document.createElement('table');
+    const ccThead = document.createElement('thead');
+    const ccTbody = document.createElement('tbody');
+    const ccTrh = document.createElement('tr');
+    ['Position','Type','Qty','Stock Price','% Strike vs Stock','Opt Price','ITM','Margin','ROC','Mkt Value','P&L','Gain %'].forEach((h,i) => {
+      const th = document.createElement('th');
+      th.textContent = h;
+      th.className = i >= 2 ? 'right' : '';
+      ccTrh.appendChild(th);
+    });
+    ccThead.appendChild(ccTrh);
+    closeCandidatesInline.forEach(p => {
+      const strike = parseFloat(p.strike) || 0;
+      const stock  = p.stockPrice || 0;
+      const pct = stock > 0 && strike > 0 ? (stock - strike) / strike * 100 : null;
+      const roc = (p.direction === 'SHORT' && p.margin > 0) ? ((Math.abs(p.mkt_val) - p.gain) / p.margin * 100) : null;
+      const gainPctNum = parseFloat((p.gainPct || '0').replace('%',''));
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><div class="ticker">${p.underlying}</div><div class="strike-info">$${p.strike} ${p.type}</div></td>
+        <td><span class="type-badge ${p.type.toLowerCase()}">${p.type}</span></td>
+        <td class="right qty-cell">${p.qty > 0 ? '+' : ''}${p.qty}</td>
+        <td class="right" style="font-weight:600">${stock > 0 ? '$'+stock.toFixed(2) : '—'}</td>
+        ${pct != null ? `<td class="right" style="font-weight:800;font-size:15px;color:${pct >= 0 ? 'var(--accent)' : 'var(--danger)'};background:${pct >= 0 ? 'rgba(0,168,107,0.07)' : 'rgba(217,43,74,0.07)'}">${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%</td>` : `<td class="right" style="color:var(--muted)">—</td>`}
+        <td class="right">$${p.price.toFixed(2)}</td>
+        <td><span class="itm-badge ${p.itm.toLowerCase()}">${p.itm}</span></td>
+        <td class="right" style="color:var(--warn)">${p.margin > 0 ? fmt(p.margin) : '—'}</td>
+        <td class="right" style="color:${roc != null ? (roc >= 5 ? 'var(--accent)' : roc >= 2 ? 'var(--warn)' : 'var(--text2)') : 'var(--text2)'};font-weight:600">${roc != null ? roc.toFixed(1)+'%' : '—'}</td>
+        <td class="right mktval">${fmt(p.mkt_val)}</td>
+        <td class="right ${plClass(p.gain)}">${fmtSigned(p.gain)}</td>
+        <td class="right ${plClass(gainPctNum)}" style="font-weight:600">${p.gainPct || '—'}</td>`;
+      ccTbody.appendChild(tr);
+    });
+    ccTable.appendChild(ccThead);
+    ccTable.appendChild(ccTbody);
+    ccWrap.appendChild(ccTable);
+    sectionsEl.appendChild(ccWrap);
+  }
+
+  document.getElementById('dashboard').classList.add('visible');
+  document.getElementById('uploadZone').style.marginBottom = '16px';
+  document.getElementById('price-refresh-btn').style.display = 'inline-block';
+  renderStrategyView(options);
+  renderCloseCandidates(options);
+  renderAssignmentRisk(options);
+}
+
+// ── Assignment Risk Tab ───────────────────────────────────────
+function renderAssignmentRisk(options) {
+  const container = document.getElementById('assignment-container');
+  if (!container) return;
+  container.innerHTML = '';
+
+  const allShortPuts = options.filter(o =>
+    o.direction === 'SHORT' && o.type === 'PUT' && o.strategy !== 'Credit Spread'
+  ).map(o => {
+    const strike   = parseFloat(o.strike) || 0;
+    const stock    = o.stockPrice || 0;
+    const pctFromStrike = stock > 0 ? ((stock - strike) / strike * 100) : 0;
+    const pctITM   = stock > 0 ? ((strike - stock) / stock * 100) : 0;
+    const itmDollar = strike > stock ? (strike - stock) : 0;
+    const contracts = Math.abs(o.qty);
+    const assignVal = strike * contracts * 100;
+    let riskLevel;
+    if (o.itm === 'ITM') {
+      if (pctITM >= 10) riskLevel = 'critical';
+      else if (pctITM >= 5) riskLevel = 'high';
+      else riskLevel = 'moderate';
+    } else {
+      const pctOTM = stock > 0 ? ((stock - strike) / stock * 100) : 0;
+      if (pctOTM <= 3) riskLevel = 'watch';
+      else riskLevel = 'safe';
+    }
+    return { ...o, strike, stock, pctITM, pctFromStrike, itmDollar, contracts, assignVal, riskLevel };
+  }).sort((a, b) => {
+    const order = { critical: 0, high: 1, moderate: 2, watch: 3, safe: 4 };
+    if (order[a.riskLevel] !== order[b.riskLevel]) return order[a.riskLevel] - order[b.riskLevel];
+    return parseInt(a.dte) - parseInt(b.dte);
+  });
+
+  const critical  = allShortPuts.filter(p => p.riskLevel === 'critical');
+  const high      = allShortPuts.filter(p => p.riskLevel === 'high');
+  const moderate  = allShortPuts.filter(p => p.riskLevel === 'moderate');
+  const watch     = allShortPuts.filter(p => p.riskLevel === 'watch');
+  const safe      = allShortPuts.filter(p => p.riskLevel === 'safe');
+
+  const totalAssignValue = allShortPuts.filter(p => p.itm === 'ITM').reduce((s,p) => s + p.assignVal, 0);
+  const totalITMCount    = allShortPuts.filter(p => p.itm === 'ITM').length;
+  const totalContracts   = allShortPuts.reduce((s,p) => s + p.contracts, 0);
+
+  const banner = document.createElement('div');
+  banner.style.cssText = 'background:linear-gradient(135deg,rgba(217,43,74,0.08),rgba(196,127,0,0.06));border:1px solid var(--border);border-radius:10px;padding:18px 24px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px';
+  banner.innerHTML = `
+    <div>
+      <div style="font-size:19px;font-weight:800;color:var(--text);margin-bottom:4px">⚠️ Assignment Risk Monitor</div>
+      <div style="font-size:15px;color:var(--text2)">All short puts ranked by depth ITM and proximity to assignment</div>
+    </div>
+    <div style="display:flex;gap:24px;flex-wrap:wrap">
+      <div style="text-align:center">
+        <div style="font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)">Total Short Puts</div>
+        <div style="font-size:28px;font-weight:800;color:var(--text)">${allShortPuts.length}</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)">ITM Positions</div>
+        <div style="font-size:28px;font-weight:800;color:var(--danger)">${totalITMCount}</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)">Assignment Value</div>
+        <div style="font-size:28px;font-weight:800;color:var(--warn)">${fmt(totalAssignValue)}</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)">Total Contracts</div>
+        <div style="font-size:28px;font-weight:800;color:var(--text2)">${totalContracts}</div>
+      </div>
+    </div>`;
+  container.appendChild(banner);
+
+  const legend = document.createElement('div');
+  legend.style.cssText = 'display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap;align-items:center';
+  legend.innerHTML = `
+    <span style="font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">Risk Level:</span>
+    <span style="display:flex;align-items:center;gap:6px;font-size:14px"><span style="width:12px;height:12px;border-radius:3px;background:#d92b4a;display:inline-block"></span> Critical (ITM ≥10%)</span>
+    <span style="display:flex;align-items:center;gap:6px;font-size:14px"><span style="width:12px;height:12px;border-radius:3px;background:#e07c00;display:inline-block"></span> High (ITM 5–10%)</span>
+    <span style="display:flex;align-items:center;gap:6px;font-size:14px"><span style="width:12px;height:12px;border-radius:3px;background:#c47f00;display:inline-block"></span> Moderate (ITM &lt;5%)</span>
+    <span style="display:flex;align-items:center;gap:6px;font-size:14px"><span style="width:12px;height:12px;border-radius:3px;background:#0077cc;display:inline-block"></span> Watch (OTM &lt;3%)</span>
+    <span style="display:flex;align-items:center;gap:6px;font-size:14px"><span style="width:12px;height:12px;border-radius:3px;background:#00a86b;display:inline-block"></span> Safe (OTM &gt;3%)</span>`;
+  container.appendChild(legend);
+
+  const riskColors = {
+    critical: { bg: 'rgba(217,43,74,0.08)',  border: 'rgba(217,43,74,0.3)',  text: '#d92b4a',  label: '🔴 CRITICAL' },
+    high:     { bg: 'rgba(224,124,0,0.08)',   border: 'rgba(224,124,0,0.3)',  text: '#e07c00',  label: '🟠 HIGH' },
+    moderate: { bg: 'rgba(196,127,0,0.08)',   border: 'rgba(196,127,0,0.3)',  text: '#c47f00',  label: '🟡 MODERATE' },
+    watch:    { bg: 'rgba(0,119,204,0.06)',   border: 'rgba(0,119,204,0.25)', text: '#0077cc',  label: '🔵 WATCH' },
+    safe:     { bg: 'rgba(0,168,107,0.06)',   border: 'rgba(0,168,107,0.25)', text: '#00a86b',  label: '🟢 SAFE' },
+  };
+
+  const buildTable = (rows, riskKey) => {
+    if (!rows.length) return;
+    const rc = riskColors[riskKey];
+
+    const section = document.createElement('div');
+    section.style.cssText = `margin-bottom:24px;border:1px solid ${rc.border};border-radius:10px;overflow:hidden`;
+
+    const secHeader = document.createElement('div');
+    secHeader.style.cssText = `background:${rc.bg};padding:12px 20px;display:flex;align-items:center;justify-content:space-between`;
+    secHeader.innerHTML = `
+      <div style="font-size:13px;font-weight:800;color:${rc.text};letter-spacing:.08em">${rc.label}</div>
+      <div style="font-size:12px;color:var(--text2)">${rows.length} position${rows.length!==1?'s':''}</div>`;
+    section.appendChild(secHeader);
+
+    const table = document.createElement('table');
+    const thead = document.createElement('thead');
+    const tbody = document.createElement('tbody');
+    const trh = document.createElement('tr');
+    ['Position','Exp','DTE','Stock','Strike','Depth ITM','$ ITM','Assignment Value','Contracts','Margin','P&L','Gain %'].forEach((h,i) => {
+      const th = document.createElement('th');
+      th.textContent = h;
+      th.className = i >= 3 ? 'right' : '';
+      trh.appendChild(th);
+    });
+    thead.appendChild(trh);
+
+    rows.forEach(p => {
+      const dteNum = parseInt(p.dte);
+      const dteColor = dteNum <= 4 ? 'var(--danger)' : dteNum <= 7 ? 'var(--warn)' : 'var(--text2)';
+      const gainPctNum = parseFloat((p.gainPct||'0').replace('%',''));
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><span class="ticker">${p.underlying}</span><div class="strike-info">$${p.strike} PUT</div></td>
+        <td style="color:var(--text2);font-size:11px">${p.exp}</td>
+        <td style="color:${dteColor};font-weight:600">${p.dte}</td>
+        <td class="right" style="font-weight:600">${p.stock > 0 ? '$'+p.stock.toFixed(2) : '—'}</td>
+        <td class="right" style="color:var(--danger);font-weight:700">$${p.strike.toFixed(2)}</td>
+        <td class="right" style="color:${p.pctITM > 0 ? 'var(--danger)' : 'var(--accent)'};font-weight:700">${p.itm === 'ITM' ? '-' : '+'}${Math.abs(p.pctITM > 0 ? p.pctITM : (p.stock > 0 ? (p.stock - p.strike)/p.stock*100 : 0)).toFixed(2)}%</td>
+        <td class="right" style="color:${p.itmDollar > 0 ? 'var(--danger)' : 'var(--muted)'}">${p.itmDollar > 0 ? '$'+p.itmDollar.toFixed(2) : '—'}</td>
+        <td class="right" style="font-weight:600;color:var(--warn)">${p.assignVal > 0 ? fmt(p.assignVal) : '—'}</td>
+        <td class="right qty-cell">${p.contracts}</td>
+        <td class="right" style="color:var(--warn)">${p.margin > 0 ? fmt(p.margin) : '—'}</td>
+        <td class="right ${plClass(p.gain)}">${fmtSigned(p.gain)}</td>
+        <td class="right ${plClass(gainPctNum)}" style="font-weight:600">${p.gainPct || '—'}</td>`;
+      tbody.appendChild(tr);
+    });
+
+    table.appendChild(thead);
+    table.appendChild(tbody);
+    section.appendChild(table);
+    container.appendChild(section);
+  };
+
+  buildTable(critical,  'critical');
+  buildTable(high,      'high');
+  buildTable(moderate,  'moderate');
+  buildTable(watch,     'watch');
+  buildTable(safe,      'safe');
+
+  if (!allShortPuts.length) {
+    container.innerHTML += `<div style="text-align:center;padding:48px;color:var(--text2);font-size:14px">No short puts found in portfolio</div>`;
+  }
+}
+
+// ── Close Candidates Tab ─────────────────────────────────────
+function renderCloseCandidates(options) {
+  const container = document.getElementById('close-container');
+  if (!container) return;
+  container.innerHTML = '';
+
+  const candidates = options.filter(o => {
+    const gp = parseFloat((o.gainPct || '0').replace('%',''));
+    return o.direction === 'SHORT' && o.itm === 'OTM' && gp >= 50;
+  }).sort((a,b) => parseFloat((b.gainPct||'0').replace('%','')) - parseFloat((a.gainPct||'0').replace('%','')));
+
+  if (!candidates.length) {
+    container.innerHTML = `<div style="text-align:center;padding:48px;color:var(--text2)"><div style="font-size:32px;margin-bottom:12px">💰</div><div style="font-size:15px;font-weight:600;color:var(--text)">No close candidates yet</div><div style="font-size:13px;margin-top:6px">Positions with ≥50% gain will appear here</div></div>`;
+    return;
+  }
+
+  const banner = document.createElement('div');
+  banner.style.cssText = 'background:linear-gradient(135deg,rgba(0,168,107,0.08),rgba(0,80,204,0.06));border:1px solid var(--border);border-radius:10px;padding:18px 24px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px';
+  const totalPL = candidates.reduce((s,p) => s + p.gain, 0);
+  const totalMarginFreed = candidates.reduce((s,p) => s + (p.margin||0), 0);
+  banner.innerHTML = `
+    <div>
+      <div style="font-size:19px;font-weight:800;color:var(--text);margin-bottom:4px">💰 Close Candidates</div>
+      <div style="font-size:15px;color:var(--text2)">OTM short positions with ≥50% gain — consider closing to lock profit &amp; free margin</div>
+    </div>
+    <div style="display:flex;gap:24px;flex-wrap:wrap">
+      <div style="text-align:center">
+        <div style="font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)">Positions</div>
+        <div style="font-size:28px;font-weight:800;color:var(--text)">${candidates.length}</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)">Locked P&L</div>
+        <div style="font-size:28px;font-weight:800;color:var(--accent)">${fmtSigned(totalPL)}</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)">Margin Freed</div>
+        <div style="font-size:28px;font-weight:800;color:var(--warn)">${fmt(totalMarginFreed)}</div>
+      </div>
+    </div>`;
+  container.appendChild(banner);
+
+  const wrap = document.createElement('div');
+  wrap.className = 'table-wrap';
+  const lbl = document.createElement('div');
+  lbl.className = 'section-label otm';
+  lbl.innerHTML = `<span class="dot green"></span>OTM Short Positions — ≥50% Gain`;
+  wrap.appendChild(lbl);
+
+  const table = document.createElement('table');
+  const thead = document.createElement('thead');
+  const tbody = document.createElement('tbody');
+  const trh = document.createElement('tr');
+  ['Position','Type','Exp','DTE','Stock','Strike','% OTM','Qty','Opt Price','Margin','ROC','Mkt Value','P&L','Gain %'].forEach((h,i) => {
+    const th = document.createElement('th');
+    th.textContent = h;
+    th.className = i >= 4 ? 'right' : '';
+    trh.appendChild(th);
+  });
+  thead.appendChild(trh);
+
+  candidates.forEach(p => {
+    const strike = parseFloat(p.strike) || 0;
+    const stock = p.stockPrice || 0;
+    const pct = stock > 0 && strike > 0 ? (stock - strike) / strike * 100 : null;
+    const roc = (p.direction === 'SHORT' && p.margin > 0) ? ((Math.abs(p.mkt_val) - p.gain) / p.margin * 100) : null;
+    const gainPctNum = parseFloat((p.gainPct||'0').replace('%',''));
+    const dteNum = parseInt(p.dte);
+    const dteColor = dteNum <= 4 ? 'var(--danger)' : dteNum <= 7 ? 'var(--warn)' : 'var(--text2)';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="ticker">${p.underlying}</span></td>
+      <td><span class="type-badge ${p.type.toLowerCase()}">${p.type}</span></td>
+      <td style="color:var(--text2);font-size:11px">${p.exp}</td>
+      <td style="color:${dteColor};font-weight:600">${p.dte}</td>
+      <td class="right" style="font-weight:600">${stock > 0 ? '$'+stock.toFixed(2) : '—'}</td>
+      <td class="right" style="color:var(--text2)">$${p.strike}</td>
+      ${pct != null ? `<td class="right" style="font-weight:800;color:var(--accent);background:rgba(0,168,107,0.07)">+${pct.toFixed(2)}%</td>` : `<td class="right" style="color:var(--muted)">—</td>`}
+      <td class="right qty-cell">${p.qty > 0 ? '+' : ''}${p.qty}</td>
+      <td class="right">$${p.price.toFixed(2)}</td>
+      <td class="right" style="color:var(--warn)">${p.margin > 0 ? fmt(p.margin) : '—'}</td>
+      <td class="right" style="color:${roc != null ? (roc >= 5 ? 'var(--accent)' : 'var(--warn)') : 'var(--text2)'};font-weight:600">${roc != null ? roc.toFixed(1)+'%' : '—'}</td>
+      <td class="right mktval">${fmt(p.mkt_val)}</td>
+      <td class="right ${plClass(p.gain)}" style="font-weight:700">${fmtSigned(p.gain)}</td>
+      <td class="right ${plClass(gainPctNum)}" style="font-weight:700">${p.gainPct || '—'}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  table.appendChild(thead);
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+  container.appendChild(wrap);
+}
+
+// ── Load & Render ─────────────────────────────────────────────
+function loadAndRender(data, holdings, filename) {
+  _portfolioSnapshot = { options: data, holdings };
+  renderDashboard(data);
+  renderHoldingsView(holdings);
+  // Auto-fetch live prices whenever data loads
+  setTimeout(() => fetchLivePrices(), 500);
+}
+
+// ── File Upload ───────────────────────────────────────────────
+const uploadZone = document.getElementById('uploadZone');
+document.getElementById('csvInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  document.getElementById('fileName').textContent = '✓ ' + file.name;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const result = parseCSV(ev.target.result);
+    const { options: data, holdings } = result;
+    if (data.length === 0 && holdings.length === 0) {
+      document.getElementById('fileName').textContent = '⚠ No positions found in file';
+      document.getElementById('fileName').style.color = 'var(--danger)';
+      return;
+    }
+    loadAndRender(data, holdings, file.name);
+  };
+  reader.readAsText(file);
+});
+
+// Drag & drop
+uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+uploadZone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  uploadZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file && file.name.endsWith('.csv')) {
+    document.getElementById('fileName').textContent = '✓ ' + file.name;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const result = parseCSV(ev.target.result);
+      const { options: data, holdings } = result;
+      if (data.length > 0 || holdings.length > 0) loadAndRender(data, holdings, file.name);
+    };
+    reader.readAsText(file);
+  }
+});
+
+// ── Live Price Fetcher (Alpaca — includes after-hours) ────────
+const ALPACA_KEY_ID  = 'PKAVWKAJ2GMEBNLKNBJT4QDZSH';
+const ALPACA_SECRET  = 'FU6SL2V1AwRN9Y6QpVupetjRhzbLfV3JpXheEBtTs22D';
+const ALPACA_BASE    = 'https://data.alpaca.markets/v2';
+
+async function fetchLivePrices() {
+  if (!_portfolioSnapshot) return;
+
+  const ns = s => (s || '').toUpperCase().trim().replace(/\//g, '.');
+
+  const { options, holdings } = _portfolioSnapshot;
+
+  const tickers = [...new Set([
+    ...options.map(o => ns(o.underlying)),
+    ...holdings.map(h => ns(h.ticker))
+  ])].filter(Boolean);
+
+  if (!tickers.length) return;
+
+  const priceBtn = document.getElementById('price-refresh-btn');
+  const asOf     = document.querySelector('.as-of');
+  if (priceBtn) { priceBtn.textContent = '\u23f3 Fetching...'; priceBtn.disabled = true; }
+
+  const priceMap = {};
+
+  try {
+    const batchSize = 100;
+    for (let i = 0; i < tickers.length; i += batchSize) {
+      const batch   = tickers.slice(i, i + batchSize);
+      const symbols = batch.join(',');
+
+      const resp = await fetch(
+        ALPACA_BASE + '/stocks/snapshots?symbols=' + encodeURIComponent(symbols) + '&feed=iex',
+        {
+          headers: {
+            'APCA-API-KEY-ID':     ALPACA_KEY_ID,
+            'APCA-API-SECRET-KEY': ALPACA_SECRET,
+          },
+          signal: AbortSignal.timeout(10000),
+        }
+      );
+
+      if (!resp.ok) {
+        const errText = await resp.text();
+        throw new Error('Alpaca ' + resp.status + ': ' + errText);
+      }
+
+      const data = await resp.json();
+      console.log('Alpaca raw keys:', Object.keys(data));
+
+      for (const [sym, snap] of Object.entries(data)) {
+        const price = (snap && snap.latestTrade && snap.latestTrade.p)
+          || (snap && snap.dailyBar && snap.dailyBar.c)
+          || (snap && snap.latestQuote && snap.latestQuote.ap && snap.latestQuote.bp
+              ? (snap.latestQuote.ap + snap.latestQuote.bp) / 2 : null);
+        if (price) priceMap[ns(sym)] = price;
+      }
+    }
+
+    const fetchedCount = Object.keys(priceMap).length;
+    console.log('Prices fetched (' + fetchedCount + '):', priceMap);
+
+    const unmatched = [...new Set(options.map(o => ns(o.underlying)).filter(s => !priceMap[s]))];
+    if (unmatched.length) console.warn('No price for symbols:', unmatched);
+
+    if (fetchedCount === 0) throw new Error('No prices returned — see console for details');
+
+    options.forEach(o => {
+      const price = priceMap[ns(o.underlying)];
+      if (price != null) {
+        o.stockPrice = price;
+        const strike = parseFloat(o.strike);
+        if (strike) {
+          if (o.type === 'PUT')  o.itm = price < strike ? 'ITM' : 'OTM';
+          if (o.type === 'CALL') o.itm = price > strike ? 'ITM' : 'OTM';
+        }
+      }
+    });
+
+    holdings.forEach(h => {
+      const price = priceMap[ns(h.ticker)];
+      if (price != null) {
+        h.price      = price;
+        h.mktVal     = price * h.qty;
+        const gain   = h.mktVal - h.costBasis;
+        h.gainDollar = gain;
+        h.gainPct    = (h.costBasis > 0 ? (gain / h.costBasis * 100).toFixed(2) : '0') + '%';
+      }
+    });
+
+    renderDashboard(options);
+    renderHoldingsView(holdings);
+
+    const now = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    if (asOf) asOf.textContent = '\ud83d\udfe2 Live \u00b7 ' + now + ' \u00b7 ' + fetchedCount + '/' + tickers.length + ' symbols';
+    if (priceBtn) { priceBtn.textContent = '\ud83d\udd04 Refresh Prices'; priceBtn.disabled = false; }
+
+  } catch (err) {
+    if (asOf) asOf.textContent = '\u26a0\ufe0f ' + err.message;
+    if (priceBtn) { priceBtn.textContent = '\ud83d\udd04 Retry'; priceBtn.disabled = false; }
+    console.error('fetchLivePrices error:', err);
+  }
+}
+
+// ── Market Indices ────────────────────────────────────────────
+async function fetchIndices() {
+  const indices = [
+    { symbol: 'SPY', label: 'S&P 500', multiplier: 10,  priceId: 'idx-spx-price', deltaId: 'idx-spx-delta', changeId: 'idx-spx-change' },
+    { symbol: 'QQQ', label: 'NASDAQ',  multiplier: 40,  priceId: 'idx-ndx-price', deltaId: 'idx-ndx-delta', changeId: 'idx-ndx-change' },
+    { symbol: 'DIA', label: 'DOW',     multiplier: 100, priceId: 'idx-dji-price', deltaId: 'idx-dji-delta', changeId: 'idx-dji-change' },
+  ];
+
+  const status = document.getElementById('indices-status');
+
+  try {
+    const symbols = indices.map(i => i.symbol).join(',');
+    const resp = await fetch(
+      `${ALPACA_BASE}/stocks/snapshots?symbols=${symbols}&feed=iex`,
+      {
+        headers: {
+          'APCA-API-KEY-ID':     ALPACA_KEY_ID,
+          'APCA-API-SECRET-KEY': ALPACA_SECRET,
+        },
+        signal: AbortSignal.timeout(8000),
+      }
+    );
+
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+
+    indices.forEach(idx => {
+      const snap      = data[idx.symbol];
+      if (!snap) return;
+
+      const etfPrice   = snap?.latestTrade?.p || snap?.dailyBar?.c;
+      const prevClose  = snap?.prevDailyBar?.c;
+      if (!etfPrice || !prevClose) return;
+
+      const indexPrice  = etfPrice  * idx.multiplier;
+      const indexPrev   = prevClose * idx.multiplier;
+      const pointChange = indexPrice - indexPrev;
+      const pctChange   = (pointChange / indexPrev * 100);
+      const isUp        = pointChange >= 0;
+
+      const priceEl  = document.getElementById(idx.priceId);
+      const changeEl = document.getElementById(idx.changeId);
+
+      if (priceEl) priceEl.textContent = indexPrice.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+
+      const deltaEl = document.getElementById(idx.deltaId);
+      if (deltaEl) {
+        const pts = (isUp ? '+' : '') + Math.round(pointChange).toLocaleString('en-US');
+        deltaEl.textContent  = pts + ' pts';
+        deltaEl.className    = 'idx-delta ' + (isUp ? 'idx-up' : 'idx-down');
+      }
+
+      if (changeEl) {
+        changeEl.textContent = `${isUp ? '▲' : '▼'} ${isUp ? '+' : ''}${pctChange.toFixed(2)}%`;
+        changeEl.className   = 'idx-change ' + (isUp ? 'idx-up' : 'idx-down');
+      }
+
+      const card = document.getElementById(idx.priceId)?.closest('.index-card');
+      if (card) card.style.borderTop = `3px solid ${isUp ? 'var(--accent)' : 'var(--danger)'}`;
+    });
+
+    const now = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    if (status) status.textContent = `Updated ${now}`;
+
+  } catch (err) {
+    if (status) status.textContent = 'Indices unavailable';
+    console.warn('Indices fetch error:', err.message);
+  }
+}
+
+// Fetch indices on load, then refresh every 60 seconds
+fetchIndices();
+setInterval(fetchIndices, 60000);
+
+// ── Gemini Key Helpers ────────────────────────────────────────
+function saveGeminiKey() {
+  const input = document.getElementById('gemini-key-input');
+  const status = document.getElementById('key-status');
+  const key = (input?.value || '').trim();
+  if (!key) { if (status) { status.textContent = '⚠️ Enter a key first'; status.style.color = 'var(--danger)'; } return; }
+  try { localStorage.setItem('gemini_api_key', key); } catch(e) {}
+  if (status) { status.textContent = '✅ Key saved'; status.style.color = 'var(--accent)'; }
+  setTimeout(() => { if (status) status.textContent = ''; }, 3000);
+}
+
+function toggleKeyVisibility() {
+  const input = document.getElementById('gemini-key-input');
+  const btn = event.target;
+  if (!input) return;
+  if (input.type === 'password') { input.type = 'text'; btn.textContent = '🙈 Hide'; }
+  else { input.type = 'password'; btn.textContent = '👁 Show'; }
+}
+
+// Auto-load saved key on page load
+(function() {
+  try {
+    const saved = localStorage.getItem('gemini_api_key');
+    const input = document.getElementById('gemini-key-input');
+    const status = document.getElementById('key-status');
+    if (saved && input) {
+      input.value = saved;
+      if (status) { status.textContent = '✅ Key loaded'; status.style.color = 'var(--accent)'; }
+    }
+  } catch(e) {}
+})();
+
+// ── Theme Switcher ────────────────────────────────────────────
+function setTheme(name, el) {
+  document.documentElement.removeAttribute('data-theme');
+  if (name !== 'default') document.documentElement.setAttribute('data-theme', name);
+  document.querySelectorAll('.theme-dot').forEach(d => d.classList.remove('active'));
+  if (el) el.classList.add('active');
+  try { localStorage.setItem('dashboard-theme', name); } catch(e) {}
+}
+
+// Restore saved theme on load
+(function() {
+  try {
+    const saved = localStorage.getItem('dashboard-theme');
+    if (saved && saved !== 'default') {
+      document.documentElement.setAttribute('data-theme', saved);
+      const dot = document.querySelector(`.theme-dot[data-theme="${saved}"]`);
+      if (dot) { document.querySelectorAll('.theme-dot').forEach(d => d.classList.remove('active')); dot.classList.add('active'); }
+    }
+  } catch(e) {}
+})();
+</script>
+</body>
+</html>
